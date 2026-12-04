@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.mnemonic
+*.key
+keys/
+gnokey-home/
+
+# Node / web
+node_modules/
+dist/
+.vite/
+*.log
+coverage/
+
+# Gno / local chain data
+gnoland-data/
+.gnodev/
+
+# Raw asset scratch (optimized output lives in web/public/assets)
+assets-src/**/tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

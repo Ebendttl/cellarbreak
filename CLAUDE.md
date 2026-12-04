@@ -39,6 +39,9 @@ earn an on-chain trophy. Built for the Gnome Tavern Hackathon on DoraHacks.
 ## Working agreements
 - Work in phases from BUILD_PROMPT.md. Commit at the end of each phase with a clear message.
 - Never commit keys, mnemonics, `.env` or API keys. Use throwaway testnet keys only.
-- Ask before spending paid credits (Meshy) beyond the budget in BUILD_PROMPT.md.
+- Meshy budget: **100 credits total**. Check each task's credit cost first and log it in the running
+  tally in `docs/ASSETS.md`. Ask before any single task over 20 credits. Spend credits only on hero
+  props, in this order: cask, Barkeep gnome (rigged + idle), lockbox, coin. Everything else is CC0
+  (Kenney, Quaternius, Poly Haven, ambientCG).
 - Prove each claim about chain behaviour with a test before building UI on it.
 - Every downloaded or generated asset gets a row in `docs/ASSETS.md` (source, author, license, URL).

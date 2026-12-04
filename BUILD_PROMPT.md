@@ -102,12 +102,12 @@ Redesign any level whose premise is ❌ before Phase 2.
 | # | Name | Vulnerability (maps to the review guide) | Win condition |
 |---|------|------------------------------------------|---------------|
 | 0 | The Doorman | Trusts a caller-supplied `address` param (Quick Check 1) | You become the cellar's owner |
-| 1 | The Tip Jar | Payment guard uses `IsUser()` (QC 2); bypass with MsgRun | Jar balance is 0 |
+| 1 | The Tip Jar | Credits `OriginSend()` without `IsUserCall()` (QC 2); an attacker realm replays one tx's envelope across many `Tip` calls. (Redesigned: Onyx allowlists MsgRun, see docs/SPIKES.md F1) | Jar balance is 0 |
 | 2 | The Borrowed Ledger | Returns live `*avl.Tree` with mutators (QC 3, 8) | Your ledger balance ≥ 1,000,000 |
 | 3 | The Impostor | Interface param without canonical type assert (QC 5) | Vault credits a fake coin |
 | 4 | The Bard's Callback | Invokes a caller-supplied callback with realm authority (QC 4, 7) | Bard's purse is empty |
 | 5 | Graffiti Wall | Unsanitized Render (QC 10) | Victim's page renders a link to your realm |
-| 6 | Loaded Dice | Randomness from block height and time, predictable inside one MsgRun | You win 5 rolls in a row |
+| 6 | Loaded Dice | Randomness from block height and time, predictable inside one tx; an attacker realm precomputes each roll (redesigned: no MsgRun on Onyx) | You win 5 rolls in a row |
 | 7 | Spilled Ale | Unsigned underflow wraps around (Go integer semantics) | Your ale balance > total supply |
 
 Each level gets:
@@ -164,10 +164,14 @@ static style-tile page (`/styletile`) before building screens.
 
 ## PHASE 4 — Asset pipeline (high-end, fully licensed)
 
-Budget: up to **25 Meshy generations** without asking. Ask before going over.
-1. **Meshy (hero props, GLB):** an oak cask with iron hoops and a brass lock; a gnome barkeep
-   (stylized, rigged, idle and "wipe the mug" animation); a lantern; a coin stack; an iron
-   lockbox; a stone archway; a wax-seal stamp. Style: painterly stylized PBR, Arcane/Supergiant-adjacent,
+Budget: **100 Meshy credits total** (the whole account balance). Before every Meshy task, check its
+credit cost and log it in the running credit tally in `docs/ASSETS.md`. Ask before any single task
+that costs more than 20 credits, and before anything that would push the total past 100.
+1. **Meshy (hero props only, GLB), in this priority:** (1) an oak cask with iron hoops and a brass lock;
+   (2) a gnome Barkeep (stylized, rigged, idle animation; "wipe the mug" only if credits remain);
+   (3) an iron lockbox; (4) a coin. Everything else (lantern, stone archway, wax-seal stamp, filler props)
+   comes from CC0 sources (Kenney, Quaternius, Poly Haven, ambientCG) or is built procedurally.
+   Style: painterly stylized PBR, Arcane/Supergiant-adjacent,
    NOT photoreal. Use multiview or reference images for consistency; keep one style prompt suffix
    for all props. Download GLB plus textures into `assets-src/meshy/`.
 2. **CC0 libraries:** Poly Haven (a warm interior HDRI, stone, wood and plaster PBR textures),
