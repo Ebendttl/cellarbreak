@@ -11,6 +11,13 @@ earn an on-chain trophy. Built for the Gnome Tavern Hackathon on DoraHacks.
 - Target network: Onyx testnet, chain ID `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`,
   indexer `https://indexer.onyx.testnets.gno.land/graphql`. Faucet: https://faucet.gno.land (Onyx).
 - Mainnet `gnoland-1` (RPC `https://rpc.gno.land:443`) has no faucet. Onyx runs mainnet's code.
+- Namespace: `nym-tavernheist001` (registered on Onyx 2026-12-04, tx `ca251f7f…`, owned by the
+  throwaway gnomcp deploy key `g16rrpy3jkzf0c52pmxjue93ed7dtcjzlwemdaa3`). Paths:
+  `gno.land/p/nym-tavernheist001/heistkit/v0`, `gno.land/r/nym-tavernheist001/hub/v0`,
+  `gno.land/r/nym-tavernheist001/cellar/<level>/v0`, fixed twins under `.../fixed/<level>/v0`.
+  Mainnet needs its own registration with the user's key.
+- Onyx allowlists MsgRun and parks deploys until auto-approved (see docs/SPIKES.md). Players solve
+  every level with a deployed attacker realm under `r/<their g1 address>/`.
 - Rules: the project name must not start with "Gno". The submission needs a live testnet
   deployment, a public repo, a README, a demo video and a pitch.
 - Retention prize (month 3 and 6): live on mainnet, a monthly release, 50→100 unique users,
