@@ -1,0 +1,36 @@
+{
+ "start": "2026-12-04T14:33:09.743Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 0,
+ "status": "active",
+ "history": [
+  {
+   "at": "2026-12-04T18:38:06.238Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "block",
+   "reason": "a build is active in /home/ebendttl/portfolio-projects/tavern-heist/web, but no page was found in /home/ebendttl/portfolio-projects/tavern-heist/web, so nothing",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T18:38:10.486Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no page was found in /home/ebendttl/portfolio-projects/tavern-heist/web; told once, stop allowed",
+   "stopHookActive": true
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "dir": "/home/ebendttl/portfolio-projects/tavern-heist/web",
+  "kind": "gaming",
+  "start": "2026-12-04T14:33:09.743Z",
+  "by": "start.mjs"
+ },
+ "setupTold": true,
+ "session": "a08382ed-b2b7-456e-bfe3-aed745bc4430",
+ "at": "2026-12-04T18:38:06.238Z"
+}

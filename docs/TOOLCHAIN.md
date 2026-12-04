@@ -14,7 +14,7 @@ Verified 2026-12-04 on Linux (WSL2, x86_64). Phase 0 gate.
 | meshy-cli | 0.8.9 | `npm i -g meshy-cli@0.8` (needs `meshy auth login` before Phase 4) |
 | ImageMagick | — | not installed (needs sudo). Asset scripts use `sharp` from npm instead. |
 | Go | 1.27.4 | official tarball, sha256-verified, user-local in `~/.local/go` (no sudo) |
-| gno (Onyx-matched) | v1.8.0-rc.1 (`fc79041f4`) | `GOBIN=~/.cache/gno-toolchains/v1.8.0-rc.1 go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0-rc.1`; invoke by full path, never on PATH |
+| gno (Onyx-matched) | v1.8.0-rc.1 (`fc79041f4`; prints `develop`) | built from a worktree of the tag: `go build -o ~/.cache/gno-toolchains/v1.8.0-rc.1/gno ./gnovm/cmd/gno` (the `go install @tag` route failed on a DNS timeout). Run with `GNOROOT=<that worktree>`; invoke by full path, never on PATH. 2026-12-04: all 23 packages pass and lint is clean on it. |
 
 Local tests need `GNOROOT` pointing at a gno source tree of the same version, and an
 Onyx-specific `GNOHOME` (`~/.cache/gno-toolchains/onyx/gnohome`) so deps come from Onyx, not mainnet.

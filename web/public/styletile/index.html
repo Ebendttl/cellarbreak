@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavern Heist — style tile</title>
+<meta name="description" content="Candlelight Noir: the Tavern Heist design system on one page.">
+<meta name="theme-color" content="#0c0a08">
+<link rel="preload" href="/fonts/im-fell-english-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/styles/tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 120% 90% at 50% 120%, var(--soot-deep), transparent 60%),
+      var(--soot);
+    color: var(--parchment);
+    font: 400 var(--step-0)/var(--leading-ui) var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: var(--r-control); }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: var(--soot); padding: 8px 12px; }
+  .skip:focus { left: 16px; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--s-6); }
+  header.title {
+    padding: var(--s-9) 0 var(--s-7);
+    display: grid; grid-template-columns: auto 1fr; gap: var(--s-6); align-items: end;
+  }
+  .title h1 {
+    font: 400 var(--step-5)/0.95 var(--font-display);
+    margin: 0; letter-spacing: -0.01em;
+  }
+  .title h1 i { color: var(--amber); font-style: italic; }
+  .title p { margin: 0; color: var(--ash); max-width: 44ch; justify-self: end; text-align: right; }
+
+  h2 {
+    font: 400 var(--step-3)/1.1 var(--font-display);
+    margin: 0 0 var(--s-5);
+  }
+  section.band { padding: var(--s-8) 0; border-top: 1px solid var(--oak-grain); }
+  /* The one light source: a candle pool centred on the workbench. */
+  #bench { position: relative; isolation: isolate; }
+  #bench::before {
+    content: ""; position: absolute; inset: -12% -10% -8%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 48% 52% at 50% 58%, rgba(232, 176, 74, 0.17), rgba(232, 176, 74, 0.05) 55%, transparent 75%);
+  }
+
+  /* Scrollbars in the palette, wherever one is needed. */
+  * { scrollbar-color: var(--oak-grain) transparent; scrollbar-width: thin; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--oak-grain); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+  .band > .wrap > p.lede { color: var(--ash); max-width: var(--measure); margin: 0 0 var(--s-6); }
+
+  /* --- materials (palette as physical samples) --- */
+  .materials { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4); }
+  .material {
+    border-radius: var(--r-wood); padding: var(--s-4); min-height: 132px;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+    box-shadow: var(--shadow-object); border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  .material b { font: 500 var(--step-0)/1.2 var(--font-ui); }
+  .material code { font: 400 var(--step--1)/1.2 var(--font-mono); opacity: 0.85; }
+  .material span { font-size: var(--step--1); opacity: 0.85; }
+
+  /* --- type specimen --- */
+  .type { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s-7); }
+  .spec { display: flex; flex-direction: column; gap: var(--s-5); }
+  .spec .name { font: 400 var(--step-4)/1 var(--font-display); }
+  .spec .lore { font: 400 var(--step-1)/var(--leading-lore) var(--font-display); max-width: 52ch; margin: 0; }
+  .spec .ui { font: 400 var(--step-0)/var(--leading-ui) var(--font-ui); color: var(--ash); max-width: 52ch; margin: 0; }
+  .scale { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .scale li { display: grid; grid-template-columns: 9ch 1fr; align-items: baseline; gap: var(--s-4); border-bottom: 1px solid var(--oak-grain); padding-bottom: var(--s-2); }
+  .scale code { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); }
+
+  /* --- the workbench --- */
+  .bench {
+    display: grid; grid-template-columns: 0.95fr 1.05fr; gap: var(--s-6); align-items: start;
+    padding: var(--s-6); border-radius: var(--r-wood);
+    background:
+      repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, var(--oak-raised), var(--oak));
+    box-shadow: var(--shadow-object);
+  }
+
+  /* case file: parchment, square-cut, dark ink */
+  .casefile {
+    background:
+      radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+      var(--paper);
+    color: var(--ink); border-radius: var(--r-paper);
+    padding: var(--s-6) var(--s-6) var(--s-5); box-shadow: var(--shadow-paper);
+    transform: rotate(-0.6deg);
+  }
+  .casefile h3 { font: 400 var(--step-3)/1 var(--font-display); margin: 0 0 var(--s-2); }
+  .casefile .no { font: italic 400 var(--step-1)/1 var(--font-display); color: var(--oxblood); margin: 0 0 var(--s-4); }
+  .casefile blockquote { margin: 0 0 var(--s-4); font: 400 var(--step-1)/var(--leading-lore) var(--font-display); }
+  .casefile .by { font: italic 400 var(--step-0)/1 var(--font-mono); color: var(--ink-faded); margin: 0 0 var(--s-5); }
+  .casefile pre {
+    margin: 0 0 var(--s-5); padding: var(--s-4); border-left: 3px solid var(--oxblood);
+    background: rgba(42, 31, 22, 0.06); font: 400 0.8125rem/1.6 var(--font-mono);
+    white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; overflow: visible;
+  }
+  .casefile pre .k { color: #7a3a14; }
+  .casefile pre .c { color: var(--ink-faded); font-style: italic; }
+  .candles { display: flex; gap: var(--s-6); align-items: flex-end; padding-top: var(--s-4); }
+  .candle {
+    appearance: none; border: 0; background: none; cursor: pointer; padding: 0; position: relative;
+    display: grid; justify-items: center; gap: 6px; color: var(--ink-faded);
+    font: 400 var(--step--1)/1 var(--font-mono); min-width: 48px; min-height: 96px;
+  }
+  /* the warm light the flame throws onto the paper */
+  .candle::before {
+    content: ""; position: absolute; left: 50%; top: -18px; width: 150px; height: 130px; translate: -50% 0;
+    background: radial-gradient(closest-side, rgba(255, 196, 96, 0.34), rgba(255, 196, 96, 0.12) 50%, rgba(255, 196, 96, 0) 100%);
+    pointer-events: none; animation: glow 2.6s var(--ease-in-out) infinite;
+  }
+  .candle .stick {
+    width: 20px; height: 56px; border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(90deg, #f4ecd9, #dccca6 70%, #c9b68c);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 2px 3px rgba(42, 31, 22, 0.25);
+  }
+  .candle .wick { width: 2px; height: 6px; background: #2a1f16; border-radius: 1px; margin-bottom: -6px; }
+  .candle .flame {
+    width: 16px; height: 30px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+    background: radial-gradient(ellipse at 50% 72%, #fff8e4 0 18%, var(--amber-glow) 34%, var(--amber) 66%, rgba(232, 176, 74, 0) 72%);
+    filter: drop-shadow(0 0 10px rgba(232, 176, 74, 0.9)) drop-shadow(0 0 24px rgba(232, 176, 74, 0.45));
+    transform-origin: 50% 100%; animation: flicker 2.6s var(--ease-in-out) infinite;
+  }
+  .candle .smoke {
+    position: absolute; top: 4px; left: 50%; width: 8px; height: 26px; translate: -50% 0; opacity: 0;
+    border-radius: 50%; background: radial-gradient(ellipse, rgba(94, 75, 56, 0.55), transparent 70%);
+    filter: blur(2px); pointer-events: none;
+  }
+  .candle:hover .flame { transform: skewX(-9deg) scaleY(1.08); }
+  .candle[aria-pressed="true"]::before { animation: none; opacity: 0; transition: opacity 400ms var(--ease-out); }
+  .candle[aria-pressed="true"] .flame { animation: snuff 260ms var(--ease-out) forwards; }
+  .candle[aria-pressed="true"] .smoke { animation: wisp 1.8s var(--ease-out) forwards; }
+  @keyframes flicker {
+    0%, 100% { transform: scale(1, 1); }
+    17% { transform: scale(0.95, 1.06) skewX(3deg); }
+    38% { transform: scale(1.04, 0.96) skewX(-2deg); }
+    61% { transform: scale(0.97, 1.04) skewX(2deg); }
+    83% { transform: scale(1.02, 0.98) skewX(-1deg); }
+  }
+  @keyframes glow { 0%, 100% { opacity: 1; } 38% { opacity: 0.82; } 61% { opacity: 0.95; } }
+  @keyframes snuff { to { transform: scale(0.2, 0.1); opacity: 0; } }
+  @keyframes wisp {
+    0% { opacity: 0; transform: translateY(0) scale(1) skewX(0deg); }
+    15% { opacity: 0.9; }
+    100% { opacity: 0; transform: translateY(-44px) scale(2.2, 3) skewX(14deg); }
+  }
+  .hint { margin: var(--s-4) 0 0; font: italic 400 var(--step-0)/1.5 var(--font-display); color: var(--ink-faded); min-height: 3em; }
+
+  /* ledger: leather, the gold counter, the terminal */
+  .ledger { display: grid; gap: var(--s-5); }
+  .leather {
+    border-radius: var(--r-wood); padding: var(--s-5) var(--s-6);
+    background: radial-gradient(ellipse at 20% 0%, #3a2418, #24160f 70%);
+    border: 1px solid #4a2f1f; box-shadow: var(--shadow-object);
+  }
+  .leather h3 { margin: 0 0 var(--s-3); font: 400 var(--step-2)/1 var(--font-display); }
+  .gold { display: flex; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; }
+  .gold .num { position: relative; isolation: isolate; }
+  .gold .num::before {
+    content: ""; position: absolute; inset: -40% -30%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, rgba(232, 176, 74, 0.32), rgba(232, 176, 74, 0.08) 50%, transparent 72%);
+    filter: blur(6px);
+  }
+  .gold output {
+    font: 400 clamp(4.5rem, 7.5vw, 6.25rem)/1 var(--font-display); color: var(--amber);
+    text-shadow: var(--glow-candle); display: inline-block; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .gold output.punch { animation: punch 420ms var(--ease-out); }
+  @keyframes punch {
+    0% { transform: scale(1); }
+    18% { transform: scale(1.18) rotate(-2deg); color: var(--amber-glow); }
+    40% { transform: scale(0.96) rotate(1deg); }
+    100% { transform: scale(1); }
+  }
+  .gold span { color: var(--ash); }
+  .rows { margin: var(--s-4) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-5); font: 400 var(--step-0)/1.4 var(--font-mono); }
+  .rows dt { color: var(--ash); }
+  .rows dd { margin: 0; }
+  .terminal {
+    background: var(--soot-deep); border-radius: var(--r-control); border: 1px solid var(--oak-grain);
+    padding: var(--s-4); font: 400 0.8125rem/1.7 var(--font-mono); min-height: 168px;
+  }
+  .terminal p { margin: 0; white-space: pre-wrap; word-break: break-all; }
+  .terminal .ok { color: var(--verdigris); }
+  .terminal .err { color: var(--ember); }
+  .terminal .dim { color: var(--ash); }
+
+  /* controls */
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .actions .btn-danger { margin-left: auto; }
+  .btn {
+    appearance: none; border: 1px solid transparent; cursor: pointer; min-height: 44px;
+    padding: 0 var(--s-5); border-radius: var(--r-control);
+    font: 500 var(--step-0)/1 var(--font-ui);
+    transition: transform var(--t-press) var(--ease-out), background-color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary { background: var(--amber); color: var(--soot); }
+  .btn-primary:hover { box-shadow: var(--glow-candle); }
+  /* The claim is a brass plate set into the table: it has thickness, sinks when pressed, catches the light. */
+  .btn-brass {
+    position: relative; overflow: hidden; min-height: 52px; padding: 0 var(--s-6);
+    color: var(--ink); font-weight: 600; letter-spacing: 0.01em;
+    text-shadow: 0 1px 0 rgba(255, 236, 190, 0.55);
+    background: linear-gradient(180deg, #f0cf86 0%, #d8ad5c 42%, #b98d40 100%);
+    border: 1px solid #7a5a24;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.85), inset 0 -2px 0 rgba(90, 62, 20, 0.45), 0 4px 0 #6b4e1e, 0 8px 18px -6px rgba(0, 0, 0, 0.8);
+    transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-press) var(--ease-out), filter var(--t-ui) var(--ease-out);
+  }
+  .btn-brass::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 250, 230, 0.55), transparent);
+    transform: translateX(0) skewX(-18deg); pointer-events: none;
+  }
+  .btn-brass:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-brass:hover::after { transform: translateX(420%) skewX(-18deg); transition: transform 700ms var(--ease-out); }
+  .btn-brass:active {
+    transform: translateY(4px);
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.6), inset 0 2px 6px rgba(90, 62, 20, 0.45), 0 0 0 #6b4e1e, 0 2px 6px -2px rgba(0, 0, 0, 0.8);
+  }
+  .btn-oak { background: var(--oak-raised); color: var(--parchment); border-color: var(--oak-grain); }
+  .btn-oak:hover { background: var(--oak-grain); }
+  .btn-danger { background: var(--oxblood); color: var(--parchment); }
+  kbd {
+    font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3px 6px;
+    border: 1px solid var(--oak-grain); border-bottom-width: 2px; border-radius: 3px; background: var(--oak);
+  }
+  .keys { color: var(--ash); font-size: var(--step--1); display: flex; gap: var(--s-4); flex-wrap: wrap; margin-top: var(--s-3); }
+
+  /* --- objects row: seals, locks, barks --- */
+  .objects { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: var(--s-6); align-items: start; }
+  .seals { display: flex; gap: var(--s-4); flex-wrap: wrap; }
+  .seals img { width: 96px; height: 96px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); }
+  .seals img:hover { transform: rotate(-6deg) scale(1.04); transition: transform var(--t-ui) var(--ease-out); }
+  .locks { display: grid; gap: var(--s-3); }
+  .lock {
+    display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--s-3);
+    padding: var(--s-3) var(--s-4); border-radius: var(--r-wood); background: var(--oak); border: 1px solid var(--oak-grain);
+  }
+  .lock .rune { font: 400 var(--step-2)/1 var(--font-display); color: var(--brass); text-align: center; }
+  .lock b { font-weight: 500; }
+  .lock small { display: block; color: var(--ash); font-size: var(--step--1); }
+  .state { font: 500 var(--step--1)/1 var(--font-ui); padding: 6px 10px; border-radius: 99px; border: 1px solid currentColor; }
+  .state.locked { color: var(--ash); }
+  .state.yours { color: var(--amber); }
+  .state.tapped { color: var(--verdigris); }
+  .state.dark { color: var(--ember); }
+  .bark { display: grid; grid-template-columns: 56px 1fr; gap: var(--s-4); align-items: start; }
+  .bark .portrait {
+    width: 56px; height: 56px; border-radius: var(--r-wax);
+    background: radial-gradient(circle at 35% 30%, #6b4a2f, #2a1b11 70%); border: 2px solid var(--brass);
+    display: grid; place-items: center; font: 400 var(--step-2)/1 var(--font-display); color: var(--amber);
+  }
+  .bark p { margin: 0 0 var(--s-3); font: italic 400 var(--step-1)/1.45 var(--font-display); }
+  .bark .err { font: 400 var(--step-0)/1.5 var(--font-ui); color: var(--ember); font-style: normal; }
+  .bark .err code { font: 400 0.875rem/1.5 var(--font-mono); color: var(--parchment); }
+
+  /* Grid children may shrink below their content (long code, hashes). */
+  .type > *, .bench > *, .objects > *, .ledger > *, .scale li > * { min-width: 0; }
+  .rows dd, .lock b { overflow-wrap: anywhere; }
+  .scale li > span { font-size: min(var(--fs, 1rem), 11vw) !important; }
+
+  footer { padding: var(--s-7) 0 var(--s-8); color: var(--ash); font-size: var(--step--1); border-top: 1px solid var(--oak-grain); }
+
+  @media (max-width: 960px) {
+    .type, .bench, .objects { grid-template-columns: 1fr; }
+    header.title { grid-template-columns: 1fr; }
+    .title p { justify-self: start; text-align: left; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 var(--s-4); }
+    .title h1 { font-size: var(--step-4); }
+    .bench { padding: var(--s-4); }
+    .casefile { transform: none; padding: var(--s-5); }
+    .gold output { font-size: var(--step-4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .candle .flame, .candle::before { animation: none; }
+    .candle[aria-pressed="true"] .flame { animation: none; opacity: 0; }
+    .candle[aria-pressed="true"] .smoke { animation: none; opacity: 0; }
+    .btn-brass:hover::after { transform: translateX(0) skewX(-18deg); transition: none; }
+    .btn-brass:active { transform: none; }
+    .gold output.punch { animation: none; }
+    .btn:hover, .btn:active, .seals img:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the workbench</a>
+
+<div class="wrap">
+  <header class="title">
+    <h1>Tavern <i>Heist</i></h1>
+    <p>Candlelight Noir, the design system on one page. One light source, real materials, and an interface you could put on a table.</p>
+  </header>
+</div>
+
+<main>
+  <section class="band" aria-labelledby="materials-h">
+    <div class="wrap">
+      <h2 id="materials-h">Materials</h2>
+      <p class="lede">Every colour is a thing in the cellar. Soot is the dark, amber is the only light, and everything else is wood, paper, wax or metal catching it.</p>
+      <div class="materials">
+        <div class="material" style="background:var(--soot);border-color:var(--oak-grain)"><b>Soot</b><code>#0c0a08</code><span>the ground</span></div>
+        <div class="material" style="background:var(--oak)"><b>Smoked oak</b><code>#1f1610</code><span>panels, the table</span></div>
+        <div class="material" style="background:var(--amber);color:var(--soot)"><b>Candle amber</b><code>#e8b04a</code><span>light, links, focus</span></div>
+        <div class="material" style="background:var(--brass);color:var(--soot)"><b>Brass</b><code>#c9a45a</code><span>hoops and hardware</span></div>
+        <div class="material" style="background:var(--verdigris);color:var(--soot)"><b>Verdigris</b><code>#6cc0a8</code><span>success, chain live</span></div>
+        <div class="material" style="background:var(--oxblood)"><b>Oxblood</b><code>#8e2420</code><span>wax, danger</span></div>
+        <div class="material" style="background:var(--paper);color:var(--ink)"><b>Parchment</b><code>#e9dcbd</code><span>the case file</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="type-h">
+    <div class="wrap">
+      <h2 id="type-h">Three voices</h2>
+      <div class="type">
+        <div class="spec">
+          <div class="name">The Borrowed Ledger</div>
+          <p class="lore">The tavern's ledger is a fat leather book, and the Barkeep is generous with it: any regular may borrow it to check a tab. He's never once wondered why it comes back heavier.</p>
+          <p class="ui">IM Fell English carries the lore and the names. Figtree runs the interface and stays out of the way. Victor Mono writes code, hashes and the ledger, and its italic doubles as quill handwriting.</p>
+        </div>
+        <ul class="scale" aria-label="Type scale">
+          <li><code>step 5</code><span style="--fs:var(--step-5);font:400 var(--step-5)/1 var(--font-display)">1,000,000</span></li>
+          <li><code>step 4</code><span style="--fs:var(--step-4);font:400 var(--step-4)/1 var(--font-display)">Cask IV</span></li>
+          <li><code>step 3</code><span style="--fs:var(--step-3);font:400 var(--step-3)/1 var(--font-display)">The Workbench</span></li>
+          <li><code>step 2</code><span style="font:400 var(--step-2)/1 var(--font-display)">Your instance</span></li>
+          <li><code>step 1</code><span style="font:400 var(--step-1)/1.3 var(--font-display)">Brannigan has never once been asked</span></li>
+          <li><code>step 0</code><span>Get an instance to start the heist</span></li>
+          <li><code>mono</code><span style="font:400 var(--step-0)/1 var(--font-mono)">cur.Previous().IsUserCall()</span></li>
+          <li><code>quill</code><span style="font:italic 400 var(--step-0)/1 var(--font-mono)">paid in full, allegedly</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="bench" aria-labelledby="bench-h">
+    <div class="wrap">
+      <h2 id="bench-h">The workbench</h2>
+      <p class="lede">The interface is objects on a table. The case file is paper, the ledger is leather, hints are candles you blow out. Try the candles and the claim button.</p>
+      <div class="bench">
+        <article class="casefile" aria-label="Case file">
+          <h3>The Borrowed Ledger</h3>
+          <p class="no">Cask II</p>
+          <blockquote>Any regular may borrow it to check a tab. He's never once wondered why it comes back heavier.</blockquote>
+          <p class="by">the Barkeep</p>
+<pre aria-label="Excerpt from ledger.gno"><span class="c">// Book lends out a player's ledger so their realm can look up balances.</span>
+<span class="k">func</span> Book(player address) *avl.Tree {
+	<span class="k">return</span> mustBook(player)
+}</pre>
+          <div class="candles" role="group" aria-label="Hints: blow out a candle to read one">
+            <button class="candle" aria-pressed="false" data-hint="The Barkeep lends the book out. Does he get the same book back, or the original?"><span class="smoke" aria-hidden="true"></span><span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="stick" aria-hidden="true"></span>Hint 1</button>
+            <button class="candle" aria-pressed="false" data-hint="Book returns a pointer to the live tree, and avl.Tree has exported mutators."><span class="smoke" aria-hidden="true"></span><span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="stick" aria-hidden="true"></span>Hint 2</button>
+            <button class="candle" aria-pressed="false" data-hint="A /p/ method on a pointer this realm stamped runs with this realm's authority."><span class="smoke" aria-hidden="true"></span><span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="stick" aria-hidden="true"></span>Hint 3</button>
+          </div>
+          <p class="hint" aria-live="polite">Three candles. Each one you blow out stays out.</p>
+        </article>
+
+        <div class="ledger">
+          <div class="leather">
+            <h3>Your instance</h3>
+            <div class="gold">
+              <span class="num"><output id="gold" aria-live="polite">25</output></span><span>balance in your name</span>
+            </div>
+            <dl class="rows">
+              <dt>target</dt><dd>1,000,000</dd>
+              <dt>realm</dt><dd>gno.land/r/g1jg8m…qf5/heist02</dd>
+            </dl>
+          </div>
+          <div class="terminal" role="log" aria-label="Transaction log">
+            <p class="dim">$ Instance()   waiting for Onyx…</p>
+            <p class="ok">✓ 219ce0f2  gas 3,409,145  height 1,623,201</p>
+            <p class="err">✗ heist02.Run panicked: no ledger for g1jg8m…: call Instance first</p>
+            <p class="ok">✓ 5d762787  gas 3,332,897  events: none</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-brass" id="claim">Claim the cask</button>
+            <button class="btn btn-oak">Dry run</button>
+            <button class="btn btn-danger">Reset instance</button>
+          </div>
+          <div class="keys" aria-label="Keyboard shortcuts"><span><kbd>⌘</kbd> <kbd>K</kbd> commands</span><span><kbd>⌘</kbd> <kbd>↵</kbd> run exploit</span><span><kbd>H</kbd> next hint</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="objects-h">
+    <div class="wrap">
+      <h2 id="objects-h">Seals, locks and the Barkeep</h2>
+      <div class="objects">
+        <div>
+          <p class="lede">Trophies are the chain's own SVG seals, byte for byte.</p>
+          <div class="seals">
+            <img src="seal-doorman.svg" alt="Wax seal of Cask O, The Doorman">
+            <img src="seal-ledger.svg" alt="Wax seal of Cask II, The Borrowed Ledger">
+            <img src="seal-bard.svg" alt="Wax seal of Cask IV, The Bard's Callback">
+          </div>
+        </div>
+        <div class="locks">
+          <div class="lock"><span class="rune">O</span><span><b>The Doorman</b><small>trusts an address argument</small></span><span class="state tapped">Tapped</span></div>
+          <div class="lock"><span class="rune">II</span><span><b>The Borrowed Ledger</b><small>returns a live tree</small></span><span class="state yours">Your instance</span></div>
+          <div class="lock"><span class="rune">IV</span><span><b>The Bard's Callback</b><small>passes his purse as the hat</small></span><span class="state locked">Locked</span></div>
+          <div class="lock"><span class="rune">VI</span><span><b>Loaded Dice</b><small>Onyx isn't answering</small></span><span class="state dark">Dark</span></div>
+        </div>
+        <div class="bark">
+          <div class="portrait" aria-hidden="true">B</div>
+          <div>
+            <p>"Ledger's on the bar. Bring it back the same weight, mind."</p>
+            <p class="err">The lock holds. Your realm panicked: <code>no ledger for g1jg8m…: call Instance first</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="wrap">
+  <footer>Type: IM Fell English (Igino Marini), Victor Mono (Rubjo), Figtree (Erik Kennedy), all SIL OFL 1.1, self-hosted.</footer>
+</div>
+
+<script>
+  const hint = document.querySelector('.hint');
+  for (const c of document.querySelectorAll('.candle')) {
+    c.addEventListener('click', () => {
+      c.setAttribute('aria-pressed', 'true');
+      hint.textContent = c.dataset.hint;
+    });
+  }
+  const gold = document.getElementById('gold');
+  const fmt = n => n.toLocaleString('en-US');
+  document.getElementById('claim').addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const to = 1_000_000;
+    if (reduce) { gold.textContent = fmt(to); return; }
+    const from = 25, t0 = performance.now(), dur = 900;
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      gold.textContent = fmt(Math.round(from + (to - from) * (1 - (1 - p) ** 4)));
+      if (p < 1) requestAnimationFrame(tick);
+      else { gold.classList.remove('punch'); void gold.offsetWidth; gold.classList.add('punch'); }
+    };
+    requestAnimationFrame(tick);
+  });
+</script>
+</body>
+</html>

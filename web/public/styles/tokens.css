@@ -1,0 +1,69 @@
+/* Tavern Heist — Candlelight Noir design tokens. Source of truth: docs/DESIGN.md.
+   Contrast is proven by scripts/contrast.mjs; change a colour, rerun it. */
+:root {
+  /* The cellar: one light source, everything else falls to soot. */
+  --soot: #0c0a08;        /* page ground (dealt: warm-black-gold) */
+  --soot-deep: #070605;   /* vignette edge, shadows */
+  --oak: #1f1610;         /* smoked oak: panels, the table */
+  --oak-raised: #2c2017;  /* a lifted plank, hover surfaces */
+  --oak-grain: #3d2c1f;   /* hairlines, the grain of the wood */
+
+  /* Light and materials */
+  --amber: #e8b04a;       /* candle amber: the primary light, links, focus */
+  --amber-glow: #ffcf7a;  /* the flame's hot core, used only in light, never text */
+  --brass: #c9a45a;       /* dealt accent: hoops, rules, hardware */
+  --verdigris: #6cc0a8;   /* success, chain-live */
+  --oxblood: #8e2420;     /* danger, wax seals, alarms (surfaces) */
+  --ember: #ef7a6a;       /* oxblood's readable text form on dark */
+
+  /* Paper */
+  --parchment: #efe3c8;   /* primary text on dark */
+  --ash: #b3a58c;         /* secondary text on dark */
+  --paper: #e9dcbd;       /* the case file's page */
+  --ink: #2a1f16;         /* text on paper */
+  --ink-faded: #5e4b38;   /* notes, marginalia on paper */
+
+  /* Type */
+  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Victor Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Type scale: a perfect fourth (1.333) from 16px; display steps carry the voice. */
+  --step--1: 0.75rem;   /* 12px: ledger marginalia, keyboard hints */
+  --step-0: 1rem;       /* 16px: UI and body */
+  --step-1: 1.333rem;   /* 21px: lore paragraphs (serif reads small) */
+  --step-2: 1.777rem;   /* 28px: panel titles */
+  --step-3: 2.369rem;   /* 38px: screen titles */
+  --step-4: 3.157rem;   /* 51px: cask names */
+  --step-5: 4.209rem;   /* 67px: the title card, the gold counter */
+  --leading-ui: 1.45;
+  --leading-lore: 1.6;  /* serif body gets more air */
+  --measure: 66ch;
+
+  /* Space: 4px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  /* Shape: objects, not cards. Paper is square-cut, wood is slightly eased, wax is round. */
+  --r-paper: 1px;
+  --r-wood: 6px;
+  --r-control: 4px;
+  --r-wax: 50%;
+
+  /* Depth: light comes from one candle, up and to the left. */
+  --shadow-object: 0 1px 0 rgba(255, 207, 122, 0.06) inset, 0 10px 24px -8px rgba(0, 0, 0, 0.8);
+  --shadow-paper: 0 2px 0 rgba(0, 0, 0, 0.35), 0 18px 36px -18px rgba(0, 0, 0, 0.9);
+  --glow-candle: 0 0 24px rgba(232, 176, 74, 0.35), 0 0 64px rgba(232, 176, 74, 0.12);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --t-press: 120ms;
+  --t-ui: 160ms;
+  --t-panel: 200ms;
+  --spring-tactile: 'stiffness 420, damping 26, mass 1';   /* motion: hover anticipation, stamps */
+  --spring-heavy: 'stiffness 180, damping 20, mass 1.6';   /* cask doors, the ledger cover */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-press: 0ms; --t-ui: 0ms; --t-panel: 0ms; }
+}
