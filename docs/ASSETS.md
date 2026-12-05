@@ -55,3 +55,20 @@ Priority: cask → Barkeep gnome (rigged + idle) → lockbox → coin. Nothing e
 | `web/public/favicon.svg` | this repo | Tavern Heist | project license | none |
 
 **Still to source (CC0 only):** cork pop, candle blow-out, low cellar drone. Freesound CC0 files, or WebAudio synthesis.
+
+## Brand set (original work, 2026-12-05)
+
+Drawn by hand as SVG for this project; rasters rendered by `web/scripts/brand-export.mjs` with the
+OFL fonts above and the game's own cellar render. Licence: same as the repository (MIT).
+
+| File (`web/public/brand/`) | What |
+|---|---|
+| `mark.svg`, `mark-bare.svg` | The Keyhole Cask master, with and without its tile |
+| `mark-small.svg` (also `/favicon.svg`) | Simplified mark for 16 and 32 px |
+| `mark-animated.svg` | 1.8 s intro: rim glow, hat tip, hoop glint; still under reduced motion |
+| `mark-mono-ink.svg`, `mark-mono-parchment.svg` | One-colour marks for light and dark grounds |
+| `icon-512.png`, `icon-1024.png`, `apple-touch-icon.png`, `favicon-16.png`, `favicon-32.png` | App and browser icons |
+| `lockup-horizontal.png`, `lockup-stacked.png`, `readme-header.png` | Wordmark lockups |
+| `og-card.png` (1200×630), `dorahacks-cover.png` (1920×1080) | Social card and BUIDL cover |
+
+Explorations and comparison boards: `assets-src/brand/`.

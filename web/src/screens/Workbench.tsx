@@ -115,11 +115,15 @@ function Bench({ level }: { level: Level }) {
           setDeploy(d => d && { ...d, status: 'live' });
           push('ok', `${deploy.path} is live: the approver stamped your papers`);
           play('lock-click'); setMood('amused'); setLine("Papers in order. Your realm's open for business.");
+        } else if (st === 'absent') {
+          // The chain never saw it: fall back to the newest realm it does have.
+          const r = realm.data;
+          setDeploy(r ? { path: r.path, status: r.status === 'live' ? 'live' : 'parked', since: Date.now() } : null);
         }
       } catch { /* keep waiting; the dark-cellar notice covers outages */ }
     }, 2500);
     return () => clearInterval(t);
-  }, [deploy, push]);
+  }, [deploy, push, realm.data]);
 
   const hasInstance = instance.data !== null && instance.data !== undefined;
   const robbed = !!address && solved.data === true && !playAgain;

@@ -76,6 +76,62 @@
    "decision": "allow",
    "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
    "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:07:25.549Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:10:59.913Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:12:35.067Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:13:05.972Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:43:27.436Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:47:20.830Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T15:50:58.159Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
   }
  ],
  "max": 3,

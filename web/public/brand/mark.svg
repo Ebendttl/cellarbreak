@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="field" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#2c2017"/><stop offset="1" stop-color="#0c0a08"/></radialGradient>
+    <radialGradient id="head" cx="50%" cy="58%" r="55%"><stop offset="0" stop-color="#5e3b1e"/><stop offset=".6" stop-color="#3f2814"/><stop offset="1" stop-color="#26180c"/></radialGradient>
+    <radialGradient id="spill" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".45"/><stop offset=".5" stop-color="#e8b04a" stop-opacity=".18"/><stop offset="1" stop-color="#e8b04a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0392f"/><stop offset="1" stop-color="#7a1c18"/></linearGradient>
+    <linearGradient id="glint" x1="0" x2="1"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0"/><stop offset=".5" stop-color="#fff1cf"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="disc"><circle cx="256" cy="256" r="168"/></clipPath>
+    <path id="hole" d="M256 246 A42 42 0 0 1 280 322 L292 394 Q256 402 220 394 L232 322 A42 42 0 0 1 256 246 Z"/>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#field)"/>
+  <circle cx="256" cy="256" r="168" fill="url(#head)"/>
+  <g clip-path="url(#disc)" stroke="#1a110a" stroke-width="5"><path d="M152 80v352M204 80v352M308 80v352M360 80v352"/></g>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#c9a45a" stroke-width="22"/>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#7a5a2a" stroke-width="22" stroke-dasharray="2 34" opacity=".55"/>
+  <circle cx="256" cy="256" r="164" fill="none" stroke="#c9a45a" stroke-width="9" opacity=".8"/>
+  <path d="M120 124 A186 186 0 0 1 300 74" fill="none" stroke="url(#glint)" stroke-width="10" stroke-linecap="round"/>
+  <!-- candlelight behind a locked door: it spills round the keyhole, the hole stays dark -->
+  <circle cx="256" cy="320" r="130" fill="url(#spill)"/>
+  <use href="#hole" fill="none" stroke="#ffcf7a" stroke-width="22" filter="url(#blur)" opacity=".9"/>
+  <use href="#hole" fill="#0a0705" stroke="#ffcf7a" stroke-width="5"/>
+  <!-- the keyhole wears a brimless gnome hat: tall red cone, tip flopping to one side -->
+  <g transform="translate(0 -24)">
+  <path fill="url(#hat)" d="M222 268 C228 222 244 170 266 126 C274 110 290 104 304 112 C318 120 328 138 330 160 C318 148 304 144 294 150 C292 190 292 230 292 268 Q256 258 222 268 Z"/>
+  <path d="M222 268 Q256 258 292 268" fill="none" stroke="#e8b04a" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

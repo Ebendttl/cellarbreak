@@ -1,3 +1,5 @@
+<p align="center"><img src="web/public/brand/readme-header.png" alt="Tavern Heist: a security wargame for gno.land" width="820"></p>
+
 # Tavern Heist
 
 A security wargame for [gno.land](https://gno.land), in the spirit of Ethernaut but built around
@@ -34,7 +36,7 @@ the [faucet](https://faucet.gno.land). A first solve costs about 0.025 GNOT in s
 There are two ways to play:
 
 - **The web client** in `web/`: a 3D cellar, an editor, live chain state and a cinematic heist.
-  A hosted link is coming; to run it locally, see below.
+  Live at https://tavern-heist.vercel.app
 - **gnoweb only**: every realm renders a playable page. Start at the hub:
   https://onyx.testnets.gno.land/r/nym-tavernheist001/hub/v2
 

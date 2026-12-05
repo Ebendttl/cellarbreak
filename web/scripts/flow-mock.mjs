@@ -1,46 +1,106 @@
 #!/usr/bin/env node
-// UI flow check with a stand-in window.adena (Adena's documented response shapes).
-// Chain reads are real (Onyx); signatures are faked, so state on chain never changes.
-// Proves the Workbench's states and transitions, not the wallet itself.
-//   node scripts/flow-mock.mjs <outdir>   (dev server on :5173; run from web/)
+// The stand-in playthrough: real Onyx reads, a stand-in window.adena that fakes
+// signatures (Adena's documented response shapes), so the chain never changes.
+//   A. a fresh player: auto-connect, Get instance (dry run, signed message)
+//   B. a player who robbed Cask II on v2: Robbed panel, Reset and play again,
+//      Redeploy, Run, Claim, the heist cinematic, the card, Replay
+// Exits non-zero on the first broken step.
+//   node scripts/flow-mock.mjs [outdir]   (dev server on :5173; run from web/)
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
 const out = process.argv[2] ?? 'flow';
-const PLAYER = 'g1dnvk044s2ed06cxfvvr2p8klvxdvsh4jt45wx3';
+const URL = process.env.URL ?? 'http://127.0.0.1:5173';
+const FRESH = 'g1dnvk044s2ed06cxfvvr2p8klvxdvsh4jt45wx3'; // no v2 instance
+const ROBBER = 'g15z2m3xyry09vx2ye4gcnxemv5n2f3tf5vjed2l'; // solved ledger on v2 (docs/DEPLOYMENTS.md)
 const exe = fs.readdirSync(path.join(os.homedir(), '.cache/ms-playwright')).filter(d => d.startsWith('chromium-'))
   .map(d => path.join(os.homedir(), '.cache/ms-playwright', d, 'chrome-linux64/chrome')).find(fs.existsSync);
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-const errors = [];
-page.on('pageerror', e => errors.push(e.message));
-await page.addInitScript(addr => {
-  const signed = [];
-  window.__signed = signed;
-  const ok = (type, data) => Promise.resolve({ code: 0, status: 'success', type, message: 'ok', data });
-  window.adena = {
-    version: 'stand-in',
-    AddEstablish: () => ok('CONNECTION_SUCCESS', {}),
-    SwitchNetwork: id => ok('SWITCH_NETWORK_SUCCESS', { chainId: id }),
-    AddNetwork: () => ok('ADD_NETWORK_SUCCESS', {}),
-    GetAccount: () => ok('GET_ACCOUNT_SUCCESS', { address: addr, chainId: 'onyx-1' }),
-    On: () => {},
-    DoContract: req => { signed.push(req); return ok('TRANSACTION_SUCCESS', { hash: btoa('stand-in-' + signed.length), height: '1', deliverTx: { GasUsed: '4498196' } }); },
-  };
-}, PLAYER);
-const step = async (name, fn) => { await fn(); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(out, `${name}.png`) }); console.log('step', name); };
 
-await page.goto('http://127.0.0.1:5173/cask/ledger', { waitUntil: 'networkidle' });
-await page.waitForTimeout(4000);
-await step('01-workbench-signed-out', async () => {});
-await step('02-connected', () => page.locator('.ledger-pane').getByRole('button', { name: 'Connect Adena' }).click());
-await page.waitForTimeout(5000);
-await step('03-workbench', async () => {});
-await step('04-dryrun-deploy', () => page.getByRole('button', { name: /Deploy your realm|Redeploy/ }).click());
-await step('05-waiting-for-approval', () => page.getByRole('button', { name: 'Sign in Adena' }).click());
-const signed = await page.evaluate(() => window.__signed);
-console.log(JSON.stringify({ signed: signed.map(s => ({ type: s.messages[0].type, memo: s.memo, path: s.messages[0].value.package?.path ?? s.messages[0].value.pkg_path, files: s.messages[0].value.package?.files?.map(f => f.name) })), errors }, null, 1));
+async function player(addr) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(a => {
+    const signed = [];
+    window.__signed = signed;
+    const ok = (type, data) => Promise.resolve({ code: 0, status: 'success', type, message: 'ok', data });
+    window.adena = {
+      version: 'stand-in',
+      AddEstablish: () => ok('CONNECTION_SUCCESS', {}),
+      SwitchNetwork: id => ok('SWITCH_NETWORK_SUCCESS', { chainId: id }),
+      AddNetwork: () => ok('ADD_NETWORK_SUCCESS', {}),
+      GetAccount: () => ok('GET_ACCOUNT_SUCCESS', { address: a, chainId: 'onyx-1' }),
+      On: () => {},
+      DoContract: req => { signed.push(req); return ok('TRANSACTION_SUCCESS', { hash: btoa('stand-in-' + signed.length), height: '1', deliverTx: { GasUsed: '4498196' } }); },
+    };
+  }, addr);
+  return { page, errors };
+}
+
+let n = 0;
+const shot = async (page, name) => page.screenshot({ path: path.join(out, `${String(++n).padStart(2, '0')}-${name}.png`) });
+const fail = msg => { console.error('FAIL:', msg); process.exit(1); };
+const expectVisible = async (loc, what) => { await loc.first().waitFor({ state: 'visible', timeout: 25_000 }).catch(() => fail(`${what} never appeared`)); console.log('ok:', what); };
+const sign = async page => { await page.getByRole('button', { name: 'Sign in Adena' }).click(); await page.waitForTimeout(1500); };
+const lastSigned = page => page.evaluate(() => { const s = window.__signed.at(-1); return s && { type: s.messages[0].type, memo: s.memo, ...s.messages[0].value }; });
+
+// A. fresh player
+{
+  const { page, errors } = await player(FRESH);
+  await page.goto(`${URL}/cask/ledger`, { waitUntil: 'networkidle' });
+  await expectVisible(page.locator('.ledger-pane').getByRole('button', { name: 'Get instance' }), 'fresh player auto-connected, next step is Get instance');
+  await page.locator('.ledger-pane').getByRole('button', { name: 'Get instance' }).click();
+  await expectVisible(page.getByRole('dialog'), 'dry run shows the exact message');
+  await shot(page, 'fresh-dryrun-instance');
+  await sign(page);
+  const m = await lastSigned(page);
+  if (m?.func !== 'Instance' || !/cellar\/ledger\/v2$/.test(m.pkg_path) || m.memo !== 'tavern-heist:instance:ledger') fail(`instance message wrong: ${JSON.stringify(m)}`);
+  console.log('ok: Instance signed against', m.pkg_path);
+  if (errors.length) fail(`page errors: ${errors.join('; ')}`);
+  await page.close();
+}
+
+// B. a robbed cask, played again
+{
+  const { page, errors } = await player(ROBBER);
+  await page.goto(`${URL}/cask/ledger`, { waitUntil: 'networkidle' });
+  await expectVisible(page.locator('.robbed'), 'robbed cask opens on the Robbed panel');
+  await expectVisible(page.locator('.robbed-seal'), 'Robbed panel shows the seal');
+  await shot(page, 'robbed');
+  await page.getByRole('button', { name: 'Reset and play again' }).click();
+  await sign(page);
+  if ((await lastSigned(page))?.func !== 'Instance') fail('reset did not sign Instance');
+  await expectVisible(page.getByRole('button', { name: 'Run the exploit' }), 'after reset, the live realm is ready to run');
+  await page.getByRole('button', { name: 'Redeploy' }).click();
+  await sign(page);
+  const d = await lastSigned(page);
+  if (d?.type !== '/vm.m_addpkg' || d.memo !== 'tavern-heist:deploy:ledger') fail(`deploy message wrong: ${JSON.stringify(d?.type)}`);
+  const files = d.package.files.map(f => f.name);
+  if (files.join() !== [...files].sort().join()) fail('addpkg files not sorted');
+  console.log('ok: Redeploy signed', d.package.path);
+  await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: /Run the exploit|Run again/ }).first().click();
+  await sign(page);
+  if ((await lastSigned(page))?.func !== 'Run') fail('run did not sign Run');
+  console.log('ok: Run signed');
+  await expectVisible(page.getByRole('button', { name: 'Claim the cask' }), 'after the run, next step is Claim');
+  await page.getByRole('button', { name: 'Claim the cask' }).click();
+  await sign(page);
+  await page.waitForURL('**/heist/ledger', { timeout: 20_000 }).catch(() => fail('claim did not open the heist'));
+  console.log('ok: Claim opened the heist (hub reports the solve)');
+  await page.waitForTimeout(2500);
+  await shot(page, 'heist-cinematic');
+  await expectVisible(page.getByRole('button', { name: /Replay the heist/ }), 'the card follows the cinematic');
+  await shot(page, 'heist-card');
+  await page.getByRole('button', { name: /Replay the heist/ }).click();
+  await expectVisible(page.locator('.stage'), 'Replay plays the cinematic again');
+  if (errors.length) fail(`page errors: ${errors.join('; ')}`);
+  await page.close();
+}
+
 await browser.close();
+console.log('PASS: stand-in playthrough');
