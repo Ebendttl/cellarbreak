@@ -14,6 +14,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as THREE from 'three';
 import { LEVELS } from '../config';
 import { Painterly } from './Painterly';
+import { reached, useOpening } from '../ui/coldOpen';
 
 const M = (id: string) => `/assets/models/${id}.glb`;
 const load = (id: string) => useGLTF(M(id), true, true, l => l.setMeshoptDecoder(MeshoptDecoder));
@@ -46,6 +47,8 @@ const STATIONS: Record<CellarMode, { pos: THREE.Vector3; look: THREE.Vector3 }> 
   cellar: { pos: new THREE.Vector3(1.35, 2.3, 5.6), look: new THREE.Vector3(1.05, 1.05, -1.4) },
   cask: { pos: new THREE.Vector3(1.35, 2.3, 5.6), look: new THREE.Vector3(1.05, 1.05, -1.4) },
 };
+// Where the cold open starts: back in the doorway, looking down the cellar.
+const DOOR = { pos: new THREE.Vector3(0.2, 1.7, 12.8), look: new THREE.Vector3(0, 1.2, -0.5) };
 
 const RACK_Z = -3.1;
 /** Cask slot for level n: a two-tier rack along the back wall, four casks per tier. */
@@ -75,6 +78,29 @@ function Prop({ id, height, position, rotation = 0 }: { id: string; height: numb
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <primitive object={obj} />
+    </group>
+  );
+}
+
+/** The Barkeep gnome. On the title screen he turns to look up at the camera. */
+function Barkeep3D({ mode }: { mode: CellarMode }) {
+  const ref = useRef<THREE.Group>(null);
+  const invalidate = useThree(s => s.invalidate);
+  const beat = useOpening(s => s.beat);
+  const facing = mode === 'title' && reached(beat, 'look');
+  useEffect(() => { invalidate(); }, [facing, invalidate]);
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g) return;
+    const ry = facing ? -0.1 : -0.6, rx = facing ? -0.07 : 0;
+    const k = 1 - Math.pow(0.02, dt);
+    g.rotation.y += (ry - g.rotation.y) * k;
+    g.rotation.x += (rx - g.rotation.x) * k;
+    if (Math.abs(ry - g.rotation.y) + Math.abs(rx - g.rotation.x) > 0.002) invalidate();
+  });
+  return (
+    <group ref={ref} position={[1.15, 0, 0.75]} rotation={[0, mode === 'title' && beat === 'done' ? -0.1 : -0.6, 0]}>
+      <Prop id="garden_gnome" height={1.05} position={[0, 0, 0]} />
     </group>
   );
 }
@@ -233,8 +259,12 @@ function BakeShadows() {
 function Rig({ mode, focus }: { mode: CellarMode; focus?: string }) {
   const camera = useThree(s => s.camera);
   const invalidate = useThree(s => s.invalidate);
-  const look = useRef(STATIONS.title.look.clone());
+  const beat = useOpening(s => s.beat);
+  const snapped = useOpening(s => s.snapped);
+  const look = useRef((beat === 'done' ? STATIONS.title : DOOR).look.clone());
+  const intro = mode === 'title' && beat !== 'done';
   const target = useMemo(() => {
+    if (mode === 'title' && !reached(beat, 'bloom')) return DOOR;
     if (mode === 'cask' && focus) {
       const l = LEVELS.find(x => x.slug === focus);
       if (l) {
@@ -243,10 +273,15 @@ function Rig({ mode, focus }: { mode: CellarMode; focus?: string }) {
       }
     }
     return STATIONS[mode];
-  }, [mode, focus]);
+  }, [mode, focus, beat]);
   useEffect(() => { invalidate(); }, [target, invalidate]);
+  useEffect(() => { // a skipped cold open jumps straight to the final frame
+    if (!snapped) return;
+    camera.position.copy(STATIONS.title.pos); look.current.copy(STATIONS.title.look); camera.lookAt(look.current); invalidate();
+  }, [snapped, camera, invalidate]);
   useFrame((_, dt) => {
-    const k = 1 - Math.pow(0.0018, dt);
+    // the cold open's dolly is slow; every other move is quick
+    const k = 1 - Math.pow(intro ? 0.42 : 0.0018, dt);
     camera.position.lerp(target.pos, k);
     look.current.lerp(target.look, k);
     camera.lookAt(look.current);
@@ -294,7 +329,7 @@ function Debug() {
 export function CellarScene(props: Props) {
   return (
     <Canvas className="cellar-canvas" frameloop="demand" dpr={[1, 1.5]} shadows
-      camera={{ position: STATIONS.title.pos.toArray(), fov: 46, near: 0.1, far: 40 }}
+      camera={{ position: (props.mode === 'title' && useOpening.getState().beat !== 'done' ? DOOR : STATIONS.title).pos.toArray(), fov: 46, near: 0.1, far: 40 }}
       gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onHover?.(null)}>
       <color attach="background" args={['#0c0a08']} />
@@ -308,7 +343,7 @@ export function CellarScene(props: Props) {
         <Prop id="round_wooden_table_01" height={0.78} position={[0, 0, 0.4]} />
         <Prop id="wooden_candlestick" height={0.34} position={[0.12, 0.78, 0.5]} />
         <Prop id="wine_bottles_01" height={0.3} position={[-0.32, 0.78, 0.25]} rotation={0.5} />
-        <Prop id="garden_gnome" height={1.05} position={[1.15, 0, 0.75]} rotation={-0.6} />
+        <Barkeep3D mode={props.mode} />
         <Prop id="wooden_stool_02" height={0.48} position={[-1.05, 0, 0.2]} rotation={0.3} />
         <Prop id="wooden_lantern_01" height={0.42} position={[-4.1, 0.62, -2.2]} rotation={0.6} />
         <Prop id="wooden_crate_01" height={0.62} position={[-4.1, 0, -2.2]} rotation={0.4} />

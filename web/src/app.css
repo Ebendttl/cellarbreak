@@ -129,6 +129,38 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
 .watch-form div { display: flex; gap: var(--s-3); }
 .watch-form input { flex: 1; min-height: 44px; background: rgba(12, 10, 8, 0.8); border: 1px solid var(--oak-grain); border-radius: var(--r-control); color: var(--parchment); padding: 0 var(--s-4); font: 400 var(--step-0)/1 var(--font-mono); }
 .title-card > p.fine { color: var(--ash); font: 400 0.875rem/1.5 var(--font-ui); text-shadow: none; margin-top: var(--s-4); }
+.title-bark { font: italic 400 var(--step-1)/1.4 var(--font-display) !important; color: var(--amber) !important; min-height: 1.4em; }
+
+/* cold open (ui/coldOpen.ts): darkness, a match, one candle, then the room */
+@property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.cold { position: fixed; inset: 0; z-index: 200; pointer-events: none; --r: 0%;
+  background: radial-gradient(circle at 50% 58%, transparent var(--r), #000 calc(var(--r) + 14%));
+  transition: --r 1.9s cubic-bezier(.4, 0, .2, 1), opacity 1s ease; }
+.cold[data-beat=dark], .cold[data-beat=spark] { background: #000; }
+.cold[data-beat=candle] { --r: 2%; transition-duration: .5s; }
+.cold[data-beat=bloom], .cold[data-beat=title] { --r: 120%; }
+.cold[data-beat=look], .cold[data-beat=ready] { --r: 140%; opacity: 0; }
+.match-spark, .match-flame { position: absolute; left: 50%; top: 58%; translate: -50% -50%; border-radius: 50%; opacity: 0; }
+.match-spark { width: 6px; height: 6px; background: #fff6dc;
+  box-shadow: 0 0 12px 4px #ffcf7a, 14px -10px 0 -1px #ffcf7a, -12px -14px 0 -1px #fff1cf, 18px 6px 0 -2px #e8b04a, -16px 8px 0 -2px #ffcf7a; }
+.cold[data-beat=spark] .match-spark { animation: spark .5s ease-out both; }
+@keyframes spark { 0% { opacity: 1; scale: .4; } 60% { opacity: 1; scale: 1.6; } 100% { opacity: 0; scale: 2.2; } }
+.match-flame { width: 14px; height: 30px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 70%, #fff6dc 0 22%, #ffcf7a 40%, rgba(232, 176, 74, .0) 72%);
+  filter: drop-shadow(0 0 18px #e8b04a); }
+.cold[data-beat=candle] .match-flame, .cold[data-beat=bloom] .match-flame { opacity: 1; animation: flick .18s ease-in-out infinite alternate; transition: opacity .3s; }
+@keyframes flick { to { scale: .92 1.06; } }
+.title-card .pre { opacity: 0; pointer-events: none; }
+.title-card .rise { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+.title-card .title-actions.rise { animation-delay: .15s; }
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+.title-card h1.writing { filter: url(#heat); animation: write 1.3s cubic-bezier(.5, 0, .3, 1) both, cool 2.2s ease-out both; }
+.title-card h1.writing i { animation: cool-i 2.2s ease-out both; }
+@keyframes write { from { clip-path: inset(-30% 100% -30% -5%); } to { clip-path: inset(-30% -5% -30% -5%); } }
+@keyframes cool { 0%, 35% { color: #fff6dc; text-shadow: 0 0 14px #ffcf7a, 0 0 40px #e8b04a, 0 0 80px #b9782a; } }
+@keyframes cool-i { 0%, 35% { color: #fff6dc; } }
+@media (prefers-reduced-motion: reduce) { .title-card { animation: fadein .8s ease both; } }
+@keyframes fadein { from { opacity: 0; } }
 
 /* cellar */
 .cellar-screen { position: relative; min-height: 100vh; padding: 80px var(--s-6) var(--s-6); pointer-events: none; }

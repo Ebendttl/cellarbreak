@@ -48,6 +48,23 @@ const expectVisible = async (loc, what) => { await loc.first().waitFor({ state: 
 const sign = async page => { await page.getByRole('button', { name: 'Sign in Adena' }).click(); await page.waitForTimeout(1500); };
 const lastSigned = page => page.evaluate(() => { const s = window.__signed.at(-1); return s && { type: s.messages[0].type, memo: s.memo, ...s.messages[0].value }; });
 
+// 0. the cold open plays on a fresh visit and any key skips to the final frame
+{
+  const { page, errors } = await player(FRESH);
+  await page.goto(`${URL}/`, { waitUntil: 'domcontentloaded' });
+  await expectVisible(page.locator('.cold'), 'cold open plays on a fresh visit');
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Escape');
+  await page.locator('.cold').waitFor({ state: 'detached', timeout: 10_000 }).catch(() => fail('a key did not skip the cold open'));
+  await expectVisible(page.locator('.title-actions').getByRole('button', { name: /Descend/ }), 'skip lands on the final frame');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  if (await page.locator('.cold').count()) fail('cold open played twice in one session');
+  console.log('ok: once per session');
+  if (errors.length) fail(`page errors: ${errors.join('; ')}`);
+  await page.close();
+}
+
 // A. fresh player
 {
   const { page, errors } = await player(FRESH);

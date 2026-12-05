@@ -61,6 +61,22 @@ export function cork() {
   n.start(t);
 }
 
+/** A match strike: a dry scratch of high noise, then the soft whoomph of the head catching. */
+export function strike() {
+  if (!on()) return;
+  const c = ac(), t = c.currentTime;
+  const s = noise(c, 0.16), sf = c.createBiquadFilter(), sg = c.createGain();
+  sf.type = 'bandpass'; sf.frequency.value = 3200; sf.Q.value = 0.9;
+  sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.35, t + 0.02); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  s.connect(sf).connect(sg).connect(c.destination);
+  s.start(t);
+  const w = noise(c, 0.7), wf = c.createBiquadFilter(), wg = c.createGain();
+  wf.type = 'lowpass'; wf.frequency.setValueAtTime(400, t + 0.12); wf.frequency.exponentialRampToValueAtTime(1600, t + 0.3);
+  wg.gain.setValueAtTime(0.0001, t + 0.12); wg.gain.exponentialRampToValueAtTime(0.3, t + 0.22); wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+  w.connect(wf).connect(wg).connect(c.destination);
+  w.start(t + 0.12);
+}
+
 /** Candle blow-out: a soft breath of band-passed noise that falls away. */
 export function blowOut() {
   if (!on()) return;
