@@ -7,11 +7,11 @@ import (
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 const (
-	pkgPath  = "gno.land/r/nym-tavernheist001/cellar/graffiti/v0"
+	pkgPath  = "gno.land/r/nym-tavernheist001/cellar/graffiti/v2"
 	slug     = "graffiti"
 	maxLen   = 280
 	maxLines = 30

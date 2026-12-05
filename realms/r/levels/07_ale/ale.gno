@@ -9,11 +9,11 @@ import (
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 const (
-	pkgPath = "gno.land/r/nym-tavernheist001/cellar/ale/v0"
+	pkgPath = "gno.land/r/nym-tavernheist001/cellar/ale/v2"
 	slug    = "ale"
 	// Supply is how many pints exist in a fresh taproom.
 	Supply uint64 = 100

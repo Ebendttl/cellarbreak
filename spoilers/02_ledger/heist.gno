@@ -2,7 +2,7 @@
 // SPOILER: write into the tree the victim lent out.
 package heist02
 
-import ledger "gno.land/r/nym-tavernheist001/cellar/ledger/v0"
+import ledger "gno.land/r/nym-tavernheist001/cellar/ledger/v2"
 
 // Run sets the calling player's balance to the target.
 func Run(cur realm) {

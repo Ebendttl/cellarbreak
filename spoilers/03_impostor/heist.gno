@@ -2,7 +2,7 @@
 // SPOILER: a coin that says what the vault wants to hear.
 package heist03
 
-import impostor "gno.land/r/nym-tavernheist001/cellar/impostor/v0"
+import impostor "gno.land/r/nym-tavernheist001/cellar/impostor/v2"
 
 // Fake answers every question the vault asks, wrongly.
 type Fake struct{}

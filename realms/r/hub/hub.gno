@@ -28,8 +28,8 @@ type level struct {
 // player's storage deposit. Players live in 32 buckets keyed by the last
 // character of their address; a bucket is one string of lines
 // "<address> <slug,slug,...>|<height of the latest solve>". A new player appends
-// one line (~60 bytes) to an existing bucket; only the first player into each
-// bucket pays for a new tree node, 32 times in the hub's life. Rank needs no
+// one line (~60 bytes) to its bucket. init creates all 32 buckets, so the
+// deployer pays for the tree nodes once and no player ever does. Rank needs no
 // index: byCount[k] counts players with k solves.
 
 const (
@@ -38,6 +38,8 @@ const (
 	// levelPrefix is the only namespace a level may live in (audit Y1).
 	levelPrefix = "gno.land/r/nym-tavernheist001/cellar/"
 	maxPathLen  = 96
+	// bucketKeys are the bech32 data characters: every address ends in one.
+	bucketKeys = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 )
 
 var (
@@ -60,6 +62,9 @@ func init(cur realm) {
 	admin = cur.Previous().Address()
 	if admin == "" {
 		admin = bootstrapAdmin
+	}
+	for _, c := range bucketKeys {
+		players.Set(string(c), "")
 	}
 }
 
@@ -106,7 +111,7 @@ func TransferAdmin(cur realm, newAdmin address) {
 // --- solves ---
 
 // ReportSolved is called by a registered level realm when player has beaten it.
-// Idempotent: a repeat report is ignored.
+// Idempotent: a repeat report changes nothing and emits HeistRepeated.
 func ReportSolved(cur realm, player string) {
 	caller := cur.Previous()
 	path := caller.PkgPath()
@@ -126,12 +131,14 @@ func ReportSolved(cur realm, player string) {
 		panic("hub: invalid player")
 	}
 	solved, _ := recordOf(addr)
+	height := runtime.ChainHeight()
 	for _, s := range solved {
 		if s == slug {
+			// A replay after a reset: no new storage, but leave a trace for indexers.
+			chain.Emit("HeistRepeated", "player", addr.String(), "level", slug, "height", strconv.FormatInt(height, 10))
 			return
 		}
 	}
-	height := runtime.ChainHeight()
 	if len(solved) >= maxSolves {
 		panic("hub: solve count out of range")
 	}

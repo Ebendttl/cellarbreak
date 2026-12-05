@@ -2,7 +2,7 @@
 // SPOILER: read the dice before you throw them.
 package heist06
 
-import dice "gno.land/r/nym-tavernheist001/cellar/dice/v0"
+import dice "gno.land/r/nym-tavernheist001/cellar/dice/v2"
 
 // Run calls Streak rolls, each one computed before it is thrown.
 func Run(cur realm) {

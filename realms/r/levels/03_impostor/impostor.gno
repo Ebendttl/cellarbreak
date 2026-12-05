@@ -8,11 +8,11 @@ import (
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 const (
-	pkgPath = "gno.land/r/nym-tavernheist001/cellar/impostor/v0"
+	pkgPath = "gno.land/r/nym-tavernheist001/cellar/impostor/v2"
 	slug    = "impostor"
 	// Target is the vault credit that wins the cask.
 	Target int64 = 1_000_000

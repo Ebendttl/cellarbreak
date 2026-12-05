@@ -2,7 +2,7 @@
 // SPOILER: markdown is code when nobody escapes it.
 package heist05
 
-import graffiti "gno.land/r/nym-tavernheist001/cellar/graffiti/v0"
+import graffiti "gno.land/r/nym-tavernheist001/cellar/graffiti/v2"
 
 // Run hangs a sign on the wall pointing at this realm.
 func Run(cur realm) {

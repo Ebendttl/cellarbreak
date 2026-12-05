@@ -13,8 +13,8 @@ earn an on-chain trophy. Built for the Gnome Tavern Hackathon on DoraHacks.
 - Mainnet `gnoland-1` (RPC `https://rpc.gno.land:443`) has no faucet. Onyx runs mainnet's code.
 - Namespace: `nym-tavernheist001` (registered on Onyx 2026-12-04, tx `ca251f7f…`, owned by the
   throwaway gnomcp deploy key `g16rrpy3jkzf0c52pmxjue93ed7dtcjzlwemdaa3`). Paths:
-  `gno.land/p/nym-tavernheist001/heistkit/v0`, `gno.land/r/nym-tavernheist001/hub/v0`,
-  `gno.land/r/nym-tavernheist001/cellar/<level>/v0`, fixed twins under `.../fixed/<level>/v0`.
+  `gno.land/p/nym-tavernheist001/heistkit/v0`, `gno.land/r/nym-tavernheist001/hub/v2` (current; v0 and v1 are retired, still on chain),
+  `gno.land/r/nym-tavernheist001/cellar/<level>/v2`, fixed twins under `.../fixed/<level>/v0`.
   Mainnet needs its own registration with the user's key.
 - Onyx allowlists MsgRun and parks deploys until auto-approved (see docs/SPIKES.md). Players solve
   every level with a deployed attacker realm under `r/<their g1 address>/`.

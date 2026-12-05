@@ -2,7 +2,7 @@ package tipjar
 
 import (
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 var hints = []string{

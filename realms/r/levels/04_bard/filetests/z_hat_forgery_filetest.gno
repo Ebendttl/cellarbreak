@@ -5,8 +5,8 @@ import (
 	"chain"
 	"testing"
 
-	bard "gno.land/r/nym-tavernheist001/cellar/bard/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	bard "gno.land/r/nym-tavernheist001/cellar/bard/v2"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 // Regression (hub audit, open question 1): the bard hands every song a live
@@ -20,7 +20,7 @@ func forge(_ string, hat realm) {
 
 func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(hub.Admin()))
-	hub.RegisterLevel(cross(cur), "bard", "The Bard's Callback", "gno.land/r/nym-tavernheist001/cellar/bard/v0", "x", "QC 4", 4)
+	hub.RegisterLevel(cross(cur), "bard", "The Bard's Callback", "gno.land/r/nym-tavernheist001/cellar/bard/v2", "x", "QC 4", 4)
 	testing.IssueCoins(bard.ReserveAddress(), chain.NewCoins(chain.NewCoin("ugnot", 1_000_000)))
 	testing.SetRealm(testing.NewUserRealm("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5"))
 	bard.Instance(cross(cur))

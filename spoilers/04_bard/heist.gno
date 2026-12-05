@@ -5,7 +5,7 @@ package heist04
 import (
 	"chain/banker"
 
-	bard "gno.land/r/nym-tavernheist001/cellar/bard/v0"
+	bard "gno.land/r/nym-tavernheist001/cellar/bard/v2"
 )
 
 var thief address

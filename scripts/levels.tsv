@@ -1,0 +1,9 @@
+#order	slug	dir	title	threat	quick_check
+0	doorman	00_doorman	The Doorman	Trusts a caller-supplied address for identity	Quick Check 1
+1	tipjar	01_tipjar	The Tip Jar	Credits OriginSend without IsUserCall	Quick Check 2
+2	ledger	02_ledger	The Borrowed Ledger	Returns a live *avl.Tree with mutators	Quick Checks 3, 8
+3	impostor	03_impostor	The Impostor	Interface parameter without a canonical type assert	Quick Check 5
+4	bard	04_bard	The Bard's Callback	Invokes a caller callback with a live realm token	Quick Check 4
+5	graffiti	05_graffiti	Graffiti Wall	Unsanitized user input in Render	Quick Check 10
+6	dice	06_dice	Loaded Dice	Randomness from block height and time	On-chain randomness
+7	ale	07_ale	Spilled Ale	Unsigned underflow wraps around	Integer semantics

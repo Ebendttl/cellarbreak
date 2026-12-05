@@ -5,7 +5,7 @@ package heist01
 import (
 	"chain/runtime/unsafe"
 
-	tipjar "gno.land/r/nym-tavernheist001/cellar/tipjar/v0"
+	tipjar "gno.land/r/nym-tavernheist001/cellar/tipjar/v2"
 )
 
 // Run must be called with coins attached (-send). It reads the envelope so the

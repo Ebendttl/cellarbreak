@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	doormanPath = "gno.land/r/nym-tavernheist001/cellar/doorman/v0"
-	ledgerPath  = "gno.land/r/nym-tavernheist001/cellar/ledger/v0"
+	doormanPath = "gno.land/r/nym-tavernheist001/cellar/doorman/v2"
+	ledgerPath  = "gno.land/r/nym-tavernheist001/cellar/ledger/v2"
 	alice       = address("g16rrpy3jkzf0c52pmxjue93ed7dtcjzlwemdaa3")
 	bob         = address("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
 )
@@ -89,9 +89,9 @@ func TestRegisterValidates(cur realm, t *testing.T) {
 	uassert.AbortsWithMessage(t, cur, "hub: invalid level", func() {
 		RegisterLevel(cross(cur), "Bad Slug", "x", "gno.land/r/x", "x", "x", 1)
 	})
-	RegisterLevel(cross(cur), "tipjar", "The Tip Jar", "gno.land/r/nym-tavernheist001/cellar/tipjar/v0", "x", "QC 2", 1)
+	RegisterLevel(cross(cur), "tipjar", "The Tip Jar", "gno.land/r/nym-tavernheist001/cellar/tipjar/v2", "x", "QC 2", 1)
 	uassert.AbortsWithMessage(t, cur, "hub: pkgpath already registered to another slug", func() {
-		RegisterLevel(cross(cur), "other", "x", "gno.land/r/nym-tavernheist001/cellar/tipjar/v0", "x", "x", 1)
+		RegisterLevel(cross(cur), "other", "x", "gno.land/r/nym-tavernheist001/cellar/tipjar/v2", "x", "x", 1)
 	})
 }
 
@@ -109,7 +109,7 @@ func TestRegisterRejectsForeignOrMalformedPaths(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(root))
 	for _, p := range []string{
 		"gno.land/r/g16rrpy3jkzf0c52pmxjue93ed7dtcjzlwemdaa3/fake", // a player's namespace
-		"gno.land/r/nym-tavernheist001/cellar/ledger/v0 ",          // trailing space
+		"gno.land/r/nym-tavernheist001/cellar/ledger/v2 ",          // trailing space
 		"gno.land/r/nym-tavernheist001/cellar/le)dger/v0",          // markdown break-out
 		"gno.land/r/nym-tavernheist001/cellar/",                    // bare prefix
 		"gno.land/r/nym-tavernheist001/cellar//v0",                 // empty segment
@@ -119,7 +119,7 @@ func TestRegisterRejectsForeignOrMalformedPaths(cur realm, t *testing.T) {
 		})
 	}
 	uassert.AbortsWithMessage(t, cur, "hub: invalid level", func() {
-		RegisterLevel(cross(cur), "x", "X", "gno.land/r/nym-tavernheist001/cellar/x/v0", "x", "x", 100)
+		RegisterLevel(cross(cur), "x", "X", "gno.land/r/nym-tavernheist001/cellar/x/v2", "x", "x", 100)
 	})
 }
 
@@ -130,14 +130,14 @@ func TestRegisterRejectsForeignOrMalformedPaths(cur realm, t *testing.T) {
 func TestRankAcrossManyPlayersAndCase(cur realm, t *testing.T) {
 	admin = root
 	testing.SetRealm(testing.NewUserRealm(root))
-	RegisterLevel(cross(cur), "ale", "Spilled Ale", "gno.land/r/nym-tavernheist001/cellar/ale/v0", "x", "x", 7)
-	RegisterLevel(cross(cur), "dice", "Loaded Dice", "gno.land/r/nym-tavernheist001/cellar/dice/v0", "x", "x", 6)
+	RegisterLevel(cross(cur), "ale", "Spilled Ale", "gno.land/r/nym-tavernheist001/cellar/ale/v2", "x", "x", 7)
+	RegisterLevel(cross(cur), "dice", "Loaded Dice", "gno.land/r/nym-tavernheist001/cellar/dice/v2", "x", "x", 6)
 	players := []address{testutils.TestAddress("p1"), testutils.TestAddress("p2"), testutils.TestAddress("p3")}
-	testing.SetRealm(testing.NewCodeRealm("gno.land/r/nym-tavernheist001/cellar/ale/v0"))
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/nym-tavernheist001/cellar/ale/v2"))
 	for _, p := range players {
 		ReportSolved(cross(cur), p.String())
 	}
-	testing.SetRealm(testing.NewCodeRealm("gno.land/r/nym-tavernheist001/cellar/dice/v0"))
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/nym-tavernheist001/cellar/dice/v2"))
 	ReportSolved(cross(cur), players[2].String()) // two solves: rises to the top among these
 	// Package state persists across tests, so compare ranks relatively.
 	r0, r1, r2 := Rank(players[0]), Rank(players[1]), Rank(players[2])

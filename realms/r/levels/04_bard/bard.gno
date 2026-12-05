@@ -10,11 +10,11 @@ import (
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
-	hub "gno.land/r/nym-tavernheist001/hub/v0"
+	hub "gno.land/r/nym-tavernheist001/hub/v2"
 )
 
 const (
-	pkgPath = "gno.land/r/nym-tavernheist001/cellar/bard/v0"
+	pkgPath = "gno.land/r/nym-tavernheist001/cellar/bard/v2"
 	slug    = "bard"
 	// Seed is how much ugnot each fresh purse holds.
 	Seed int64 = 100_000

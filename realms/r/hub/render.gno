@@ -7,7 +7,7 @@ import (
 	"gno.land/p/nym-tavernheist001/heistkit/v0"
 )
 
-const selfPath = "gno.land/r/nym-tavernheist001/hub/v0"
+const selfPath = "gno.land/r/nym-tavernheist001/hub/v2"
 
 // Render routes:
 //
@@ -161,6 +161,9 @@ type thief struct {
 func topThieves(n int) []thief {
 	top := []thief{}
 	players.Iterate("", "", func(_ string, v any) bool {
+		if v.(string) == "" {
+			return false
+		}
 		for _, line := range strings.Split(v.(string), "\n") {
 			sp := strings.IndexByte(line, ' ')
 			solved, last := parseRecord(line[sp+1:])

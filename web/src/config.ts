@@ -5,7 +5,7 @@ export const RPC_URL = import.meta.env.VITE_RPC_URL ?? 'https://rpc.onyx.testnet
 export const INDEXER_URL = import.meta.env.VITE_INDEXER_URL ?? 'https://indexer.onyx.testnets.gno.land/graphql/query';
 export const GNOWEB_URL = 'https://onyx.testnets.gno.land';
 export const NS = 'nym-tavernheist001';
-export const HUB = `gno.land/r/${NS}/hub/v0`;
+export const HUB = `gno.land/r/${NS}/hub/v2`;
 export const REVIEW_GUIDE = 'https://docs.gno.land/resources/gno-ai-contract-review';
 
 export type LevelStat = {
@@ -34,7 +34,7 @@ export type Level = {
   starter: string;
 };
 
-export const levelPath = (slug: string) => `gno.land/r/${NS}/cellar/${slug}/v0`;
+export const levelPath = (slug: string) => `gno.land/r/${NS}/cellar/${slug}/v2`;
 
 const header = (slug: string) => `// Your attacker realm. It deploys under your own namespace,
 // gno.land/r/{ME}/..., so the cellar knows whose crew you are.

@@ -54,8 +54,8 @@ func TestCellarMapEscapesLabels(t *testing.T) {
 }
 
 func TestTxLink(t *testing.T) {
-	got := TxLink("gno.land/r/nym-tavernheist001/hub/v0", "Instance", "note", "a b&c")
-	want := "/r/nym-tavernheist001/hub/v0$help&func=Instance&note=a+b%26c"
+	got := TxLink("gno.land/r/nym-tavernheist001/hub/v2", "Instance", "note", "a b&c")
+	want := "/r/nym-tavernheist001/hub/v2$help&func=Instance&note=a+b%26c"
 	if got != want {
 		t.Fatalf("got %s want %s", got, want)
 	}

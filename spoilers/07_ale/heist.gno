@@ -2,7 +2,7 @@
 // SPOILER: pour one more pint than you have.
 package heist07
 
-import ale "gno.land/r/nym-tavernheist001/cellar/ale/v0"
+import ale "gno.land/r/nym-tavernheist001/cellar/ale/v2"
 
 // Run pours 11 of the player's 10 pints to the house.
 func Run(cur realm) {
