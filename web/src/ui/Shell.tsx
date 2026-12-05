@@ -79,7 +79,7 @@ export function TopBar() {
   }, []);
   return (
     <header className="topbar">
-      <NavLink to="/" className="mark">Tavern <i>Heist</i></NavLink>
+      <NavLink to="/" className="mark"><img src="/brand/mark-bare.svg" alt="" width="30" height="30" />Tavern <i>Heist</i></NavLink>
       <nav aria-label="Main">
         <NavLink to="/cellar">Cellar</NavLink>
         <NavLink to="/codex">Codex</NavLink>

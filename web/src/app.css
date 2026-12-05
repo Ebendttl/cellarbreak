@@ -22,7 +22,8 @@ code, kbd, pre, .mono { font-family: var(--font-mono); }
   display: flex; align-items: center; gap: var(--s-5); padding: 0 var(--s-5);
   background: linear-gradient(180deg, rgba(7, 6, 5, 0.92), rgba(7, 6, 5, 0));
 }
-.topbar .mark { font: 400 var(--step-2)/1 var(--font-display); color: var(--parchment); text-decoration: none; }
+.topbar .mark { font: 400 var(--step-2)/1 var(--font-display); color: var(--parchment); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.topbar .mark img { width: 30px; height: 30px; flex: none; }
 .topbar .mark i { color: var(--amber); }
 .topbar nav { display: flex; gap: var(--s-4); }
 .topbar nav a { color: var(--ash); text-decoration: none; font-size: 0.9375rem; padding: 6px 2px; }
@@ -126,7 +127,7 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
 @media (prefers-reduced-motion: reduce) { .cellar-atmo .flicker, .cellar-atmo .mote { animation: none; } .cellar-atmo .mote { display: none; } }
 
 /* title */
-.title-screen { position: relative; min-height: 100vh; display: flex; align-items: flex-end; padding: 0 var(--s-7) 12vh; }
+.title-screen { position: relative; min-height: 100vh; box-sizing: border-box; display: flex; align-items: flex-end; padding: calc(56px + var(--s-6)) var(--s-7) max(12vh, 88px); }
 .title-screen.flat { background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(232, 176, 74, 0.14), transparent 70%), url('/assets/posters/title-1440.webp') center / cover; }
 .title-card { max-width: 640px; }
 .title-card h1 { font-size: clamp(3.5rem, 9vw, 7rem); line-height: 0.9; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8); }
@@ -221,7 +222,7 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
   .cask-ledger { position: static; width: auto; margin-top: var(--s-5); }
   .bark { position: static; margin-top: var(--s-5); }
   .cellar-screen.flat .cask-ledger { grid-template-columns: 1fr; }
-  .title-screen { padding: 0 var(--s-4) 10vh; }
+  .title-screen { padding: calc(56px + var(--s-5)) var(--s-4) max(10vh, 80px); }
 }
 
 /* workbench */
