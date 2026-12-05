@@ -142,7 +142,7 @@ func TestRankAcrossManyPlayersAndCase(cur realm, t *testing.T) {
 	// Package state persists across tests, so compare ranks relatively.
 	r0, r1, r2 := Rank(players[0]), Rank(players[1]), Rank(players[2])
 	uassert.True(t, r2 > 0 && r2 < r0 && r2 < r1) // two solves beats one
-	uassert.True(t, r0 > 0 && r1 > 0 && r0 != r1)
+	uassert.Equal(t, r0, r1)                      // competition ranking: ties share a rank
 	uassert.Equal(t, 0, Rank(testutils.TestAddress("nobody")))
 	upper := address(strings.ToUpper(players[2].String()))
 	uassert.Equal(t, Rank(players[2]), Rank(upper))

@@ -24,21 +24,17 @@ type level struct {
 	solves int
 }
 
-// profile is one player's record.
-type profile struct {
-	solved *avl.Tree // slug -> int64 solve height
-	last   int64     // height of the latest solve (ties break toward the earlier)
-}
-
-// heist is one entry in the recent-heists feed.
-type heist struct {
-	player address
-	slug   string
-	height int64
-}
+// Storage is kept deliberately small, because a first solve is paid for by the
+// player's storage deposit. Players live in 32 buckets keyed by the last
+// character of their address; a bucket is one string of lines
+// "<address> <slug,slug,...>|<height of the latest solve>". A new player appends
+// one line (~60 bytes) to an existing bucket; only the first player into each
+// bucket pays for a new tree node, 32 times in the hub's life. Rank needs no
+// index: byCount[k] counts players with k solves.
 
 const (
 	recentMax = 12
+	maxSolves = 100 // RegisterLevel's order range bounds the level count
 	// levelPrefix is the only namespace a level may live in (audit Y1).
 	levelPrefix = "gno.land/r/nym-tavernheist001/cellar/"
 	maxPathLen  = 96
@@ -48,9 +44,11 @@ var (
 	admin    address
 	levels   avl.Tree // slug -> *level
 	byPath   avl.Tree // pkgpath -> slug
-	profiles avl.Tree // address string -> *profile
-	board    avl.Tree // rank key -> address string
-	recent   []heist
+	players  avl.Tree // bucket (last address char) -> lines
+	nPlayers int
+	byCount  [maxSolves + 1]int // byCount[k] = players with exactly k solves
+	recent   [recentMax]string  // ring of "player|slug|height"
+	recentN  int
 )
 
 // bootstrapAdmin receives the registry only when init sees no deployer, which
@@ -127,36 +125,95 @@ func ReportSolved(cur realm, player string) {
 	if !addr.IsValid() {
 		panic("hub: invalid player")
 	}
-	p := profileOf(addr)
-	if p.solved.Has(slug) {
-		return
+	solved, _ := recordOf(addr)
+	for _, s := range solved {
+		if s == slug {
+			return
+		}
 	}
 	height := runtime.ChainHeight()
-	board.Remove(rankKey(addr, p))
-	p.solved.Set(slug, height)
-	p.last = height
-	board.Set(rankKey(addr, p), addr.String())
+	if len(solved) >= maxSolves {
+		panic("hub: solve count out of range")
+	}
+	if len(solved) > 0 {
+		byCount[len(solved)]--
+	}
+	if len(solved) == 0 {
+		nPlayers++
+	}
+	solved = append(solved, slug)
+	byCount[len(solved)]++
+	setRecord(addr, strings.Join(solved, ",")+"|"+strconv.FormatInt(height, 10))
 	levels.Get(slug).(*level).solves++
 
-	recent = append(recent, heist{player: addr, slug: slug, height: height})
-	if len(recent) > recentMax {
-		recent = recent[len(recent)-recentMax:]
-	}
+	recent[recentN%recentMax] = addr.String() + "|" + slug + "|" + strconv.FormatInt(height, 10)
+	recentN++
 	chain.Emit("HeistSolved", "player", addr.String(), "level", slug, "height", strconv.FormatInt(height, 10))
 }
 
-func profileOf(addr address) *profile {
-	if v := profiles.Get(addr.String()); v != nil {
-		return v.(*profile)
+func bucketOf(a string) string { return a[len(a)-1:] }
+
+// findLine locates "<addr> " at the start of a line in a bucket.
+func findLine(bucket, a string) (start, end int) {
+	for off := 0; off < len(bucket); {
+		i := strings.Index(bucket[off:], a+" ")
+		if i < 0 {
+			return -1, -1
+		}
+		i += off
+		if i == 0 || bucket[i-1] == '\n' {
+			j := strings.IndexByte(bucket[i:], '\n')
+			if j < 0 {
+				return i, len(bucket)
+			}
+			return i, i + j
+		}
+		off = i + 1
 	}
-	p := &profile{solved: avl.NewTree()}
-	profiles.Set(addr.String(), p)
-	return p
+	return -1, -1
 }
 
-// rankKey orders the board: more solves first, then the earlier last solve.
-func rankKey(addr address, p *profile) string {
-	return pad(999-p.solved.Size(), 3) + ":" + pad64(p.last, 12) + ":" + addr.String()
+// recordOf returns the slugs a player has solved and the height of the latest.
+func recordOf(addr address) (solved []string, last int64) {
+	a := canonical(addr).String()
+	if len(a) == 0 {
+		return nil, 0
+	}
+	v := players.Get(bucketOf(a))
+	if v == nil {
+		return nil, 0
+	}
+	bucket := v.(string)
+	start, end := findLine(bucket, a)
+	if start < 0 {
+		return nil, 0
+	}
+	return parseRecord(bucket[start+len(a)+1 : end])
+}
+
+func parseRecord(rec string) (solved []string, last int64) {
+	i := strings.LastIndexByte(rec, '|')
+	last, _ = strconv.ParseInt(rec[i+1:], 10, 64)
+	return strings.Split(rec[:i], ","), last
+}
+
+// setRecord writes a player's record, appending a line for a new player.
+func setRecord(addr address, rec string) {
+	a := addr.String()
+	k := bucketOf(a)
+	bucket := ""
+	if v := players.Get(k); v != nil {
+		bucket = v.(string)
+	}
+	line := a + " " + rec
+	if start, end := findLine(bucket, a); start >= 0 {
+		bucket = bucket[:start] + line + bucket[end:]
+	} else if bucket == "" {
+		bucket = line
+	} else {
+		bucket += "\n" + line
+	}
+	players.Set(k, bucket)
 }
 
 // --- public reads: values only, never pointers into hub state ---
@@ -166,47 +223,41 @@ func Admin() address { return admin }
 
 // HasSolved reports whether addr has beaten the level.
 func HasSolved(addr address, slug string) bool {
-	v := profiles.Get(canonical(addr).String())
-	return v != nil && v.(*profile).solved.Has(slug)
+	solved, _ := recordOf(addr)
+	for _, s := range solved {
+		if s == slug {
+			return true
+		}
+	}
+	return false
 }
 
 // Solves returns the slugs addr has beaten, in slug order (a fresh slice).
 func Solves(addr address) []string {
-	out := []string{}
-	v := profiles.Get(canonical(addr).String())
-	if v == nil {
-		return out
+	solved, _ := recordOf(addr)
+	out := make([]string, len(solved))
+	copy(out, solved)
+	// insertion sort: at most a handful of slugs
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && out[j-1] > out[j]; j-- {
+			out[j-1], out[j] = out[j], out[j-1]
+		}
 	}
-	v.(*profile).solved.Iterate("", "", func(k string, _ any) bool {
-		out = append(out, k)
-		return false
-	})
 	return out
 }
 
-// Rank returns addr's 1-based leaderboard position, or 0 if unranked.
-// O(log² n): binary search over the ordered board by the player's own key.
+// Rank returns addr's competition rank: one more than the number of players
+// with more casks, so ties share a rank. 0 if unranked. No index to maintain.
 func Rank(addr address) int {
-	addr = canonical(addr)
-	v := profiles.Get(addr.String())
-	if v == nil || v.(*profile).solved.Size() == 0 {
+	solved, _ := recordOf(addr)
+	if len(solved) == 0 {
 		return 0
 	}
-	key := rankKey(addr, v.(*profile))
-	lo, hi := 0, board.Size()-1
-	for lo <= hi {
-		mid := (lo + hi) / 2
-		k, _ := board.GetByIndex(mid)
-		switch {
-		case k == key:
-			return mid + 1
-		case k < key:
-			lo = mid + 1
-		default:
-			hi = mid - 1
-		}
+	rank := 1
+	for k := len(solved) + 1; k <= maxSolves; k++ {
+		rank += byCount[k]
 	}
-	return 0
+	return rank
 }
 
 // LevelPath returns the registered pkgpath for slug ("" if unknown).
@@ -226,7 +277,7 @@ func SolveCount(slug string) int {
 }
 
 // Players returns the number of players with at least one solve.
-func Players() int { return board.Size() }
+func Players() int { return nPlayers }
 
 // canonical lowercases an address: bech32 is case-insensitive, profiles are
 // keyed by the lowercase form (audit Q3).
@@ -258,14 +309,4 @@ func validSlug(s string) bool {
 		}
 	}
 	return true
-}
-
-func pad(n, w int) string { return pad64(int64(n), w) }
-
-func pad64(n int64, w int) string {
-	s := strconv.FormatInt(n, 10)
-	for len(s) < w {
-		s = "0" + s
-	}
-	return s
 }

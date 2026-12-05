@@ -1,7 +1,7 @@
 // TanStack Query hooks over the chain reads.
 import { useQuery } from '@tanstack/react-query';
 import { HUB, LEVELS, levelPath, type Level } from '../config';
-import { chainHeight, ChainError, qeval, qfile } from './rpc';
+import { chainHeight, ChainError, qeval, qfile, qrender } from './rpc';
 
 /** Onyx liveness: the block height, polled. An error means the cellar is dark. */
 export const useChainHeight = () =>
@@ -14,6 +14,17 @@ export const useSolves = (addr: string | null) =>
     enabled: !!addr,
     queryFn: () => qeval<string[]>(HUB, `Solves("${addr}")`),
     refetchInterval: 20_000,
+  });
+
+/** The hub's own seal images for a player, by level title (from Render player/<addr>). */
+export const useSeals = (addr: string | null) =>
+  useQuery({
+    queryKey: ['seals', addr],
+    enabled: !!addr,
+    queryFn: async () => {
+      const md = await qrender(HUB, `player/${addr}`);
+      return Object.fromEntries([...md.matchAll(/!\[Seal of ([^\]]+)\]\((data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+)\)/g)].map(m => [m[1], m[2]]));
+    },
   });
 
 /** Solve counts per level (hub.SolveCount). */

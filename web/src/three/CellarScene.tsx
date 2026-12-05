@@ -125,24 +125,48 @@ function Casks({ lit, focus, onSelect, onHover }: Pick<Props, 'lit' | 'focus' | 
     return { geometry: g, material: m, scale: 0.92 / size.y };
   }, [scene]);
   const ref = useRef<THREE.InstancedMesh>(null);
+  // Per-cask spring state: lift (0..1) and its velocity. Hover anticipation.
+  const spring = useRef(LEVELS.map(() => ({ x: 0, v: 0 })));
+
+  const place = (im: THREE.InstancedMesh) => {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    LEVELS.forEach((l, i) => {
+      const k = spring.current[i].x;
+      p.copy(caskSlot(l.order)).add(new THREE.Vector3(0, 0.06 * k, 0.12 * k));
+      q.setFromEuler(new THREE.Euler(Math.PI / 2 - 0.12 * k, 0, 0.04 * k)); // on its side, rocking toward the room
+      s.setScalar(scale * (1 + 0.05 * k));
+      m.compose(p, q, s);
+      im.setMatrixAt(i, m);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  };
 
   useLayoutEffect(() => {
     const im = ref.current!;
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
     LEVELS.forEach((l, i) => {
-      const p = caskSlot(l.order);
-      q.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)); // on its side, head toward the room
-      const grow = hover === i || focus === l.slug ? 1.06 : 1;
-      s.setScalar(scale * grow);
-      m.compose(p, q, s);
-      im.setMatrixAt(i, m);
       const solved = lit.has(l.slug);
       im.setColorAt(i, new THREE.Color(solved ? '#ffe2b0' : hover === i || focus === l.slug ? '#ffffff' : '#c8b49c'));
     });
-    im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    place(im);
     invalidate();
-  }, [lit, hover, focus, scale, invalidate]);
+  }, [lit, hover, focus, scale, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame((_, dt) => {
+    const im = ref.current;
+    if (!im) return;
+    let moving = false;
+    spring.current.forEach((sp, i) => {
+      const target = hover === i || focus === LEVELS[i].slug ? 1 : 0;
+      // stiffness 420, damping 26 (DESIGN.md tactile spring), unit mass
+      const a = 420 * (target - sp.x) - 26 * sp.v;
+      sp.v += a * Math.min(dt, 1 / 30);
+      sp.x += sp.v * Math.min(dt, 1 / 30);
+      if (Math.abs(target - sp.x) > 0.001 || Math.abs(sp.v) > 0.001) moving = true;
+    });
+    place(im);
+    if (moving) invalidate();
+  });
 
   const pick = (e: ThreeEvent<PointerEvent>) => (e.instanceId !== undefined ? e.instanceId : null);
   return (
@@ -247,7 +271,8 @@ function Debug() {
     frames.current.n++;
     const now = performance.now();
     if (now - frames.current.t > 1000) {
-      setTxt(`${frames.current.n} frames rendered in the last second (on demand); last frame ${calls} draw calls across all passes; scene ${(sceneTriangles(scene) / 1000).toFixed(0)}k triangles`);
+      const n = frames.current.n;
+      setTxt(`3D: ${n} frames rendered in the last second ${n >= 20 ? '(moving: this is the 3D frame rate)' : '(idle: renders only on change)'}; ${calls} draw calls; ${(sceneTriangles(scene) / 1000).toFixed(0)}k triangles`);
       frames.current = { n: 0, t: now };
     }
   });

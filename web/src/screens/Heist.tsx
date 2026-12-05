@@ -14,7 +14,7 @@ import { short } from '../ui/Shell';
 import { coinLadder, cork, play } from '../audio/sfx';
 
 type Phase = 'lock' | 'burst' | 'coins' | 'seal' | 'bark' | 'card';
-const TIMELINE: [Phase, number][] = [['lock', 0], ['burst', 800], ['coins', 1400], ['seal', 3300], ['bark', 4400], ['card', 5700]];
+const TIMELINE: [Phase, number][] = [['lock', 0], ['burst', 1000], ['coins', 1700], ['seal', 3700], ['bark', 4800], ['card', 6200]];
 const PAYOUT: Record<string, number> = { ledger: 1_000_000, impostor: 1_000_000, tipjar: 100_000, bard: 100_000, ale: 18_446_744, dice: 5, doorman: 1, graffiti: 1 };
 
 /** The wax seal the hub renders for this player and level, as a data URI. */
@@ -35,18 +35,20 @@ function HeistScene({ level }: { level: Level }) {
   const loc = useLocation();
   const mine = (loc.state ?? {}) as { gas?: number; bytes?: number; claimHash?: string; path?: string };
   const [phase, setPhase] = useState<Phase>(reducedMotion() ? 'card' : 'lock');
+  const [take, setTake] = useState(0); // bumping it replays the cinematic
   const solved = useQuery({ queryKey: ['solved', level.slug, viewer], enabled: !!viewer, queryFn: () => qeval<boolean>(HUB, `HasSolved("${viewer}", "${level.slug}")`) });
   const seal = useQuery({ queryKey: ['seal', level.slug, viewer], enabled: !!viewer && solved.data === true, queryFn: () => fetchSeal(viewer!, level.slug) });
   const line = useMemo(() => bark('tapped'), []);
 
   // The timeline. Skipping jumps straight to the card.
   useEffect(() => {
-    if (phase === 'card') return;
+    if (phase === 'card' && take === 0) return;
+    setPhase('lock');
     const timers = TIMELINE.slice(1).map(([p, at]) => setTimeout(() => setPhase(p), at));
     const skip = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') setPhase('card'); };
     addEventListener('keydown', skip);
     return () => { timers.forEach(clearTimeout); removeEventListener('keydown', skip); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [take]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'lock') play('lock-tumbler');
     if (phase === 'burst') { play('cask-burst'); cork(); }
@@ -75,7 +77,7 @@ function HeistScene({ level }: { level: Level }) {
           )}
         </div>
       )}
-      {phase === 'card' && <Card level={level} viewer={viewer} seal={seal.data ?? null} mine={mine} line={line} />}
+      {phase === 'card' && <Card level={level} viewer={viewer} seal={seal.data ?? null} mine={mine} line={line} onReplay={() => setTake(t => t + 1)} />}
     </section>
   );
 }
@@ -120,13 +122,16 @@ function CoinBurst() {
       spin: Math.random() * 6, vs: 0.15 + Math.random() * 0.3, delay: i * 9,
     }));
     const t0 = performance.now();
-    let raf = 0, clinks = 0;
+    let raf = 0, clinks = 0, prev = t0;
     const draw = (now: number) => {
       const t = now - t0;
+      // Time-based: the burst looks the same at 30, 60 or 144 Hz.
+      const f = Math.min(4, (now - prev) / 16.67);
+      prev = now;
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       for (const k of coins) {
         if (t < k.delay) continue;
-        k.vy += 0.42; k.x += k.vx; k.y += k.vy; k.spin += k.vs;
+        k.vy += 0.42 * f; k.x += k.vx * f; k.y += k.vy * f; k.spin += k.vs * f;
         if (k.y > innerHeight - 30) { k.y = innerHeight - 30; k.vy *= -0.35; k.vx *= 0.7; }
         const w = Math.abs(Math.cos(k.spin)) * k.r;
         ctx.beginPath(); ctx.ellipse(k.x, k.y, Math.max(1.5, w), k.r, 0, 0, Math.PI * 2);
@@ -146,7 +151,15 @@ function CoinBurst() {
 
 /** Bars of a histogram, with the viewer's own bucket marked. */
 function Histogram({ values, mine, label, unit }: { values: number[]; mine?: number; label: string; unit: string }) {
-  if (values.length === 0) return <div className="hist empty"><b>{label}</b><p>No recorded solves yet. You're the first through the client.</p></div>;
+  if (values.length === 0) {
+    return (
+      <div className="hist">
+        <figcaption><b>{label}</b></figcaption>
+        <p className="hist-mine">{mine !== undefined ? `${mine.toLocaleString('en-US')} ${unit}` : 'not recorded'}</p>
+        <p className="hist-note">{mine !== undefined ? 'Nobody else has a recorded solve yet. The bar is yours to set.' : 'This solve didn\'t go through the client, so there\'s nothing to measure.'}</p>
+      </div>
+    );
+  }
   const all = mine !== undefined ? [...values, mine] : values;
   const lo = Math.min(...all), hi = Math.max(...all);
   const buckets = 10, step = (hi - lo) / buckets || 1;
@@ -167,7 +180,7 @@ function Histogram({ values, mine, label, unit }: { values: number[]; mine?: num
   );
 }
 
-function Card({ level, viewer, seal, mine, line }: { level: Level; viewer: string | null; seal: string | null; mine: { gas?: number; bytes?: number; claimHash?: string }; line: string }) {
+function Card({ level, viewer, seal, mine, line, onReplay }: { level: Level; viewer: string | null; seal: string | null; mine: { gas?: number; bytes?: number; claimHash?: string }; line: string; onReplay(): void }) {
   const stats = useQuery({
     queryKey: ['heist-stats', level.slug],
     queryFn: async () => ({ runs: await runs(level.slug), deploys: await deploys(level.slug) }),
@@ -221,6 +234,7 @@ function Card({ level, viewer, seal, mine, line }: { level: Level; viewer: strin
         <p className="dim">Compared against heists played through this client (tagged on chain by memo).</p>
         <div className="actions">
           <button className="btn btn-brass" onClick={sharePng}>Save the card as PNG</button>
+          <button className="btn btn-oak" onClick={onReplay}>Replay the heist</button>
           <Link className="btn btn-oak" to="/cellar">Back to the cellar</Link>
           {viewer && <Link className="btn btn-ghost" to={`/profile/${viewer}`}>Trophy shelf</Link>}
         </div>

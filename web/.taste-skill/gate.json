@@ -36,6 +36,30 @@
    "decision": "allow",
    "reason": "index.html has no <main> or <section> yet; told once, stop allowed",
    "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T08:15:46.253Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T12:38:31.704Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T13:23:46.924Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html is a framework's source shell (its sections exist only once it is served or built); told once, stop allowed",
+   "stopHookActive": false
   }
  ],
  "max": 3,

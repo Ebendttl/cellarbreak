@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LEVELS } from '../config';
-import { connect, hasAdena, onAccountChange } from '../chain/adena';
+import { connect, hasAdena, onAccountChange, silentAccount } from '../chain/adena';
 import { useChainHeight } from '../chain/hooks';
 import { useStore } from '../state/store';
 import { play } from '../audio/sfx';
@@ -48,7 +48,11 @@ export function TopBar() {
   const watch = useStore(s => s.watch);
   const doConnect = useConnect();
   const height = useChainHeight();
-  useEffect(() => onAccountChange(a => useStore.getState().setAddress(a || null)), []);
+  useEffect(() => {
+    onAccountChange(a => useStore.getState().setAddress(a || null));
+    // Returning players: reconnect silently if Adena already trusts this site.
+    silentAccount().then(acct => { if (acct && !useStore.getState().address) useStore.getState().setAddress(acct.address); });
+  }, []);
   return (
     <header className="topbar">
       <NavLink to="/" className="mark">Tavern <i>Heist</i></NavLink>

@@ -84,27 +84,24 @@ func renderHome(player address) string {
 	}
 
 	b.WriteString("\n## Wanted\n\n")
-	if board.Size() == 0 {
+	top := topThieves(10)
+	if len(top) == 0 {
 		b.WriteString("No one has robbed the tavern yet. The Barkeep is suspicious of that.\n")
 	} else {
 		b.WriteString("| Rank | Thief | Casks |\n|---|---|---|\n")
-		rank := 0
-		board.Iterate("", "", func(_ string, v any) bool {
-			rank++
-			a := v.(string)
-			b.WriteString("| " + strconv.Itoa(rank) + " | [" + heistkit.Cell(short(a)) + "](" + heistkit.WebPath(selfPath) + ":player/" + a + ") | " +
-				strconv.Itoa(len(Solves(address(a)))) + " |\n")
-			return rank >= 10
-		})
+		for _, t := range top {
+			b.WriteString("| " + strconv.Itoa(Rank(address(t.addr))) + " | [" + heistkit.Cell(short(t.addr)) + "](" + heistkit.WebPath(selfPath) + ":player/" + t.addr + ") | " +
+				strconv.Itoa(t.n) + " |\n")
+		}
 	}
 
 	b.WriteString("\n## Recent heists\n\n")
-	if len(recent) == 0 {
+	if recentN == 0 {
 		b.WriteString("Quiet night.\n")
 	}
-	for i := len(recent) - 1; i >= 0; i-- {
-		h := recent[i]
-		b.WriteString("- block " + strconv.FormatInt(h.height, 10) + ": " + heistkit.Code(short(h.player.String())) + " tapped **" + heistkit.Text(titleOf(h.slug)) + "**\n")
+	for i := 0; i < recentMax && i < recentN; i++ {
+		h := strings.Split(recent[(recentN-1-i)%recentMax], "|") // player, slug, height
+		b.WriteString("- block " + h[2] + ": " + heistkit.Code(short(h[0])) + " tapped **" + heistkit.Text(titleOf(h[1])) + "**\n")
 	}
 	return b.String()
 }
@@ -120,7 +117,7 @@ func renderPlayer(addr address) string {
 		b.WriteString("No seals yet. The cellar is that way: [descend](" + heistkit.WebPath(selfPath) + ")\n")
 		return b.String()
 	}
-	b.WriteString("Rank **" + strconv.Itoa(rank) + "** of " + strconv.Itoa(board.Size()) + "\n\n")
+	b.WriteString("Rank **" + strconv.Itoa(rank) + "** of " + strconv.Itoa(nPlayers) + "\n\n")
 	for _, l := range ordered() {
 		if HasSolved(addr, l.slug) {
 			b.WriteString(heistkit.Image("Seal of "+l.title, heistkit.Seal(l.order, l.slug, addr)) + " ")
@@ -151,4 +148,35 @@ func short(a string) string {
 		return a
 	}
 	return a[:8] + "…" + a[len(a)-4:]
+}
+
+type thief struct {
+	addr string
+	n    int
+	last int64
+}
+
+// topThieves keeps the best n players by casks, then the earlier latest solve.
+// One pass over the players; Render only, never on a transaction path.
+func topThieves(n int) []thief {
+	top := []thief{}
+	players.Iterate("", "", func(_ string, v any) bool {
+		for _, line := range strings.Split(v.(string), "\n") {
+			sp := strings.IndexByte(line, ' ')
+			solved, last := parseRecord(line[sp+1:])
+			t := thief{addr: line[:sp], n: len(solved), last: last}
+			j := len(top)
+			top = append(top, t)
+			for j > 0 && (top[j-1].n < t.n || top[j-1].n == t.n && top[j-1].last > t.last) {
+				top[j] = top[j-1]
+				j--
+			}
+			top[j] = t
+			if len(top) > n {
+				top = top[:n]
+			}
+		}
+		return false
+	})
+	return top
 }

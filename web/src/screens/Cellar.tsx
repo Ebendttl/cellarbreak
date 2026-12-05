@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LEVELS } from '../config';
-import { useSolveCounts } from '../chain/hooks';
+import { useSeals, useSolveCounts } from '../chain/hooks';
+import { useViewer } from '../state/store';
 import { Barkeep } from '../ui/Barkeep';
 import { DarkCellar } from '../ui/Shell';
 import { bark } from '../ui/barks';
@@ -9,6 +10,7 @@ import { play } from '../audio/sfx';
 
 export function Cellar({ three, hover, lit }: { three: boolean; hover: string | null; lit: Set<string> }) {
   const counts = useSolveCounts();
+  const seals = useSeals(useViewer());
   const [line, setLine] = useState(() => bark('welcome'));
   useEffect(() => {
     const t = setInterval(() => setLine(bark('idle')), 14_000);
@@ -29,7 +31,9 @@ export function Cellar({ three, hover, lit }: { three: boolean; hover: string | 
         {LEVELS.map(l => (
           <li key={l.slug} className={`${lit.has(l.slug) ? 'tapped' : ''} ${hover === l.slug ? 'hot' : ''}`}>
             <Link to={`/cask/${l.slug}`} onMouseEnter={() => play('ui-select', { volume: 0.2 })}>
-              <img src={`/assets/icons/${l.slug}.svg`} alt="" className="glyph" />
+              {seals.data?.[l.title]
+                ? <img src={seals.data[l.title]} alt="" className="glyph seal-mini" />
+                : <img src={`/assets/icons/${l.slug}.svg`} alt="" className="glyph" />}
               <span className="rune">{['O', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][l.order]}</span>
               <span className="name"><b>{l.title}</b><small>{l.threat}</small></span>
               <span className="state">

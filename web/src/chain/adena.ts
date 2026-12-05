@@ -52,6 +52,16 @@ export async function ensureOnyx(): Promise<void> {
   if (again.status !== 'success' && again.type !== 'REDUNDANT_CHANGE_REQUEST') throw new WalletError(again.message || 'could not switch to Onyx');
 }
 
+/** The account, if Adena already trusts this site; never prompts. Waits briefly for injection. */
+export async function silentAccount(): Promise<Account | null> {
+  for (let i = 0; i < 20 && !window.adena; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.adena) return null;
+  try {
+    const res = await window.adena.GetAccount();
+    return res.status === 'success' && res.data?.address ? { address: res.data.address, chainId: res.data.chainId } : null;
+  } catch { return null; }
+}
+
 export function onAccountChange(cb: (addr: string) => void) { if (hasAdena()) adena().On('changedAccount', cb); }
 export function onNetworkChange(cb: (net: string) => void) { if (hasAdena()) adena().On('changedNetwork', cb); }
 
@@ -99,8 +109,11 @@ export async function call(caller: string, pkg: string, func: string, args: stri
 /** MsgAddPackage: deploys the player's attacker realm under their own namespace. */
 export async function addPackage(creator: string, path: string, files: { name: string; body: string }[], memo = 'tavern-heist'): Promise<TxResult> {
   const name = path.split('/').pop()!;
+  // The chain refuses a MemPackage whose files aren't sorted by name (byte-wise),
+  // and reports it as InvalidPkgPathError (tm2 std.MemPackage.ValidateBasic).
+  const sorted = [...files].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
   const res = await adena().DoContract({
-    messages: [{ type: '/vm.m_addpkg', value: { creator, deposit: '', package: { name, path, files } } }],
+    messages: [{ type: '/vm.m_addpkg', value: { creator, deposit: '', package: { name, path, files: sorted } } }],
     memo,
   });
   return normalize(res);

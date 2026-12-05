@@ -7,6 +7,7 @@ import { useViewer, reducedMotion } from './state/store';
 import { Title } from './screens/Title';
 import { Cellar } from './screens/Cellar';
 import { setDrone } from './audio/sfx';
+import { DebugFps } from './ui/DebugFps';
 import { useStore } from './state/store';
 
 const CellarScene = lazy(() => import('./three/CellarScene').then(m => ({ default: m.CellarScene })));
@@ -33,7 +34,10 @@ export function App() {
   const solves = useSolves(viewer);
   const lit = useMemo(() => new Set(solves.data ?? []), [solves.data]);
   const three = use3D();
-  const debug = new URLSearchParams(loc.search).has('debug');
+  const debug = useMemo(() => {
+    const on = new URLSearchParams(loc.search).has('debug');
+    try { if (on) sessionStorage.setItem('th.debug', '1'); return on || sessionStorage.getItem('th.debug') === '1'; } catch { return on; }
+  }, [loc.search]);
   // ?poster renders only the 3D cellar, for capturing the 2D-fallback posters.
   const poster = new URLSearchParams(loc.search).has('poster');
   const [hover, setHover] = useState<string | null>(null);
@@ -47,6 +51,7 @@ export function App() {
       {!poster && <a className="skip" href="#main">Skip to content</a>}
       {!poster && <TopBar />}
       {!poster && <CommandPalette />}
+      {debug && !poster && <DebugFps />}
       {three && mode && (
         <div className="cellar-stage">
           <Suspense fallback={null}>

@@ -19,6 +19,7 @@ import { DarkCellar, short, useConnect } from '../ui/Shell';
 import { bark } from '../ui/barks';
 import { registerGno } from '../editor/gno';
 import { cork, play } from '../audio/sfx';
+import { MOD } from '../ui/keys';
 
 type Step = 'instance' | 'deploy' | 'run' | 'claim';
 type DeployState = { path: string; status: 'submitting' | 'parked' | 'live' | 'failed'; since: number };
@@ -52,9 +53,8 @@ function Bench({ level }: { level: Level }) {
   const source = useLevelSource(level);
   const instance = useInstance(level, viewer);
 
-  const [deploy, setDeploy] = useState<DeployState | null>(() => {
-    try { return address ? JSON.parse(localStorage.getItem(storeKey(level.slug, address)) ?? 'null') : null; } catch { return null; }
-  });
+  const [deploy, setDeploy] = useState<DeployState | null>(null);
+  const loadedFor = useRef<string | null>(null); // whose stored deploy has been read
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<Step | null>(null);
   const [mood, setMood] = useState<Mood>('neutral');
@@ -62,7 +62,17 @@ function Bench({ level }: { level: Level }) {
   const [send, setSend] = useState(level.slug === 'tipjar' ? '10000ugnot' : '');
   const [preview, setPreview] = useState<Preview | null>(null);
   const [runFn, setRunFn] = useState('Run');
+  const [ran, setRan] = useState(false);
   const runStats = useRef<{ gas?: number; bytes?: number }>({});
+  useEffect(() => { play('parchment-flip', { volume: 0.5 }); }, []);
+  // Flash the ledger when the chain reports a change to the instance.
+  const stamp = JSON.stringify(instance.data ?? null);
+  const [flash, setFlash] = useState(0);
+  const lastStamp = useRef(stamp);
+  useEffect(() => {
+    if (lastStamp.current !== stamp && instance.data) setFlash(f => f + 1);
+    lastStamp.current = stamp;
+  }, [stamp, instance.data]);
 
   // Starter code, personalised once we know who the player is and where their realm will live.
   useEffect(() => {
@@ -72,9 +82,39 @@ function Bench({ level }: { level: Level }) {
     setCode(level.starter.replaceAll('{ME}', me).replaceAll('{LEVEL}', levelPath(level.slug)).replaceAll('{PKG}', pkg));
   }, [address, level, code]);
 
+  // Persist only what the chain has confirmed. 'submitting' lives in memory: a
+  // cancelled or rejected signature must leave nothing behind after a refresh.
   useEffect(() => {
-    if (address && deploy) localStorage.setItem(storeKey(level.slug, address), JSON.stringify(deploy));
+    if (!address || loadedFor.current !== address) return; // don't clobber storage before it's read
+    const key = storeKey(level.slug, address);
+    try {
+      if (deploy && (deploy.status === 'parked' || deploy.status === 'live')) localStorage.setItem(key, JSON.stringify(deploy));
+      else localStorage.removeItem(key);
+    } catch { /* private mode */ }
   }, [deploy, address, level.slug]);
+
+  // When the player is known, restore their stored deploy and reconcile it with
+  // the chain: live stays live, inert is parked, a path the chain has never seen
+  // is dropped. A stored 'submitting' (older builds) is never trusted.
+  useEffect(() => {
+    loadedFor.current = address;
+    if (!address) { setDeploy(null); return; }
+    let stored: DeployState | null = null;
+    try { stored = JSON.parse(localStorage.getItem(storeKey(level.slug, address)) ?? 'null'); } catch { /* ignore */ }
+    if (!stored || (stored.status !== 'parked' && stored.status !== 'live')) {
+      try { localStorage.removeItem(storeKey(level.slug, address)); } catch { /* ignore */ }
+      setDeploy(null);
+      return;
+    }
+    setDeploy(stored);
+    let gone = false;
+    pkgStatus(stored.path).then(st => {
+      if (gone) return;
+      if (st === 'absent') setDeploy(null);
+      else setDeploy({ ...stored!, status: st === 'live' ? 'live' : 'parked' });
+    }).catch(() => { /* Onyx unreachable: keep it; the dark-cellar notice covers it */ });
+    return () => { gone = true; };
+  }, [address, level.slug]);
 
   // While Onyx has the realm parked, poll its status: this is the "waiting for approval" moment.
   useEffect(() => {
@@ -114,7 +154,7 @@ function Bench({ level }: { level: Level }) {
     try {
       const r = await call(address!, levelPath(level.slug), 'Instance', [], '', memo('instance', level.slug));
       if (!r.ok) return fail(id, 'Instance', r);
-      ok(id, 'Instance', r); cork(); setMood('neutral'); setLine('Fresh cask, fresh lock. Go on, then.');
+      ok(id, 'Instance', r); cork(); play('ledger-open', { volume: 0.6 }); setMood('neutral'); setLine('Fresh cask, fresh lock. Go on, then.');
       await qc.invalidateQueries({ queryKey: ['instance', level.slug] });
     } catch (e) { update(id, 'error', `Instance: ${(e as Error).message}`); } finally { setBusy(null); }
   }
@@ -128,6 +168,7 @@ function Bench({ level }: { level: Level }) {
       const files = [{ name: 'heist.gno', body }, { name: 'gnomod.toml', body: `module = "${path}"\ngno = "0.9"\n` }];
       runStats.current.bytes = body.length;
       update(id, 'pending', `addpkg ${path}: waiting for your signature`);
+      play('quill', { volume: 0.6 });
       setDeploy({ path, status: 'submitting', since: Date.now() });
       const r = await addPackage(address!, path, files, memo('deploy', level.slug));
       if (!r.ok) { setDeploy(null); return fail(id, 'Deploy', r); }
@@ -136,7 +177,10 @@ function Bench({ level }: { level: Level }) {
       setDeploy({ path, status: st === 'live' ? 'live' : 'parked', since: Date.now() });
       if (st !== 'live') { push('info', 'Onyx parked your realm; its approver type-checks every new package before it goes live'); setLine("The clerk's reading your papers. Onyx checks every new realm before it opens."); }
       else { play('lock-click'); setLine("Papers in order. Your realm's open for business."); }
-    } catch (e) { update(id, 'error', `Deploy: ${(e as Error).message}`); setDeploy(null); } finally { setBusy(null); }
+    } catch (e) {
+      update(id, 'error', `Deploy: ${(e as Error).message}`);
+      setDeploy(d => (d?.status === 'submitting' ? null : d));
+    } finally { setBusy(null); }
   }
 
   async function doRun() {
@@ -147,6 +191,7 @@ function Bench({ level }: { level: Level }) {
       if (!r.ok) return fail(id, runFn, r);
       ok(id, `${pkgName(deploy!.path)}.${runFn}`, r);
       runStats.current.gas = r.gasUsed;
+      setRan(true);
       play('lock-tumbler'); setMood('neutral'); setLine('Something shifted in the cask. Best check.');
       await qc.invalidateQueries({ queryKey: ['instance', level.slug] });
     } catch (e) { update(id, 'error', `${runFn}: ${(e as Error).message}`); } finally { setBusy(null); }
@@ -171,7 +216,8 @@ function Bench({ level }: { level: Level }) {
   }
 
   // What the next step is, and its exact signed message for the dry-run preview.
-  const next: Step | null = !address ? null : !hasInstance ? 'instance' : !deploy || deploy.status === 'failed' ? 'deploy' : deploy.status !== 'live' ? null : 'run';
+  const next: Step | null = !address ? null : !hasInstance ? 'instance' : !deploy || deploy.status === 'failed' ? 'deploy'
+    : deploy.status !== 'live' ? null : ran ? 'claim' : 'run';
   const previews: Record<Step, () => Preview> = {
     instance: () => ({ step: 'instance', title: 'Get an instance', what: `Creates your own ${level.title} on Onyx. Nobody else can touch it.`,
       message: { type: '/vm.m_call', caller: address, pkg_path: levelPath(level.slug), func: 'Instance', args: [], send: '' }, go: doInstance }),
@@ -188,7 +234,7 @@ function Bench({ level }: { level: Level }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest('input, textarea, .monaco-editor');
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); if (next) act(next); else if (deploy?.status === 'live') act('claim'); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); if (next) act(next); }
       if (!typing && e.key.toLowerCase() === 'h') {
         const s = useStore.getState(); const n = s.blown[level.slug] ?? 0;
         if (n < 3) s.blow(level.slug, n + 1);
@@ -213,7 +259,16 @@ function Bench({ level }: { level: Level }) {
       <DarkCellar />
       <div className="bench">
         {/* Case File */}
-        <article className="casefile" aria-labelledby="bench-h">
+        <article className="casefile" aria-labelledby="bench-h"
+          onPointerMove={e => {
+            // Candle flames lean away from the cursor.
+            const el = e.currentTarget.querySelector<HTMLElement>('.candles');
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const dx = (r.left + r.width / 2 - e.clientX) / Math.max(120, r.width);
+            el.style.setProperty('--lean', `${Math.max(-1, Math.min(1, dx)) * 14}deg`);
+          }}
+          onPointerLeave={e => e.currentTarget.querySelector<HTMLElement>('.candles')?.style.setProperty('--lean', '0deg')}>
           <p className="no">Cask {['O', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][level.order]}</p>
           <h1 id="bench-h">{level.title}</h1>
           <blockquote>{level.lore}</blockquote>
@@ -231,7 +286,7 @@ function Bench({ level }: { level: Level }) {
         <div className="editor-pane">
           <div className="editor-head">
             <span>{address ? `gno.land/r/${short(address)}/heist${String(level.order).padStart(2, '0')}` : 'your attacker realm'}</span>
-            <span className="keys"><kbd>⌘</kbd> <kbd>↵</kbd> next step <kbd>⌘</kbd> <kbd>K</kbd> commands</span>
+            <span className="keys"><kbd>{MOD}</kbd> <kbd>↵</kbd> next step <kbd>{MOD}</kbd> <kbd>K</kbd> commands</span>
           </div>
           <div className="editor-wrap">
             <Editor value={code} onChange={v => setCode(v ?? '')} language="gno" theme="cellar" beforeMount={registerGno}
@@ -243,7 +298,7 @@ function Bench({ level }: { level: Level }) {
 
         {/* The Ledger */}
         <aside className="ledger-pane" aria-label="Ledger">
-          <div className="leather">
+          <div className="leather" key={flash} data-flash={flash > 0 || undefined}>
             <h2>{watching ? <>Their instance<span className="who">watching {short(viewer!)}</span></> : 'Your instance'}</h2>
             {!viewer && <p className="dim">Connect Adena to open your own instance, or watch someone else's from the title screen.</p>}
             {viewer && instance.data === null && <p className="dim">No instance yet. {address ? 'Get one to begin.' : ''}</p>}
@@ -255,6 +310,22 @@ function Bench({ level }: { level: Level }) {
                 {deploy && <div><dt>realm</dt><dd>{pkgName(deploy.path)} ({deploy.status})</dd></div>}
               </dl>
             )}
+          </div>
+
+          {/* The current step, always in view. */}
+          <div className="next-step">
+            {!address && <button className="btn btn-brass" onClick={connect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}
+            {address && next === 'instance' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('instance')}>Get instance</button>}
+            {address && next === 'deploy' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('deploy')}>Deploy your realm</button>}
+            {address && next === 'run' && (
+              <div className="run-row">
+                {runs.length > 1 && <select aria-label="Function to run" value={runFn} onChange={e => setRunFn(e.target.value)}>{runs.map(f => <option key={f}>{f}</option>)}</select>}
+                {level.slug === 'tipjar' && <input className="send" aria-label="Coins to send with the run" value={send} onChange={e => setSend(e.target.value)} />}
+                <button className="btn btn-brass" disabled={!!busy} onClick={() => act('run')}>Run the exploit</button>
+              </div>
+            )}
+            {address && next === 'claim' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('claim')}>Claim the cask</button>}
+            {address && next && <p className="hint-key"><kbd>{MOD}</kbd> <kbd>↵</kbd></p>}
           </div>
 
           {waiting && (
@@ -269,26 +340,19 @@ function Bench({ level }: { level: Level }) {
 
           <Terminal />
 
-          <div className="actions">
-            {!address && <button className="btn btn-primary" onClick={connect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}
-            {address && (
-              <>
-                <button className="btn btn-oak" disabled={!!busy} onClick={() => act('instance')}>{hasInstance ? 'Reset instance' : 'Get instance'}</button>
-                <button className="btn btn-oak" disabled={!!busy || !hasInstance || waiting} onClick={() => act('deploy')}>{deploy?.status === 'live' ? 'Redeploy' : 'Deploy realm'}</button>
-                {runs.length > 1 && (
-                  <select aria-label="Function to run" value={runFn} onChange={e => setRunFn(e.target.value)}>{runs.map(f => <option key={f}>{f}</option>)}</select>
-                )}
-                {level.slug === 'tipjar' && <input className="send" aria-label="Coins to send with the run" value={send} onChange={e => setSend(e.target.value)} />}
-                <button className="btn btn-oak" disabled={!!busy || deploy?.status !== 'live'} onClick={() => act('run')}>Run exploit</button>
-                <button className="btn btn-brass" disabled={!!busy || !hasInstance} onClick={() => act('claim')}>Claim the cask</button>
-              </>
-            )}
-          </div>
+          {address && (
+            <div className="other-steps" aria-label="Other steps">
+              {next !== 'deploy' && hasInstance && <button className="btn btn-ghost" disabled={!!busy || waiting} onClick={() => act('deploy')}>{deploy ? 'Redeploy' : 'Deploy'}</button>}
+              {next !== 'run' && deploy?.status === 'live' && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act('run')}>Run again</button>}
+              {next !== 'claim' && hasInstance && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act('claim')}>Claim</button>}
+            </div>
+          )}
 
           <div className="bark small">
             <Barkeep mood={mood} size={56} />
             <p>“{line}”</p>
           </div>
+          {address && hasInstance && <button className="reset-link" disabled={!!busy} onClick={() => act('instance')}>Reset this instance</button>}
         </aside>
       </div>
 
