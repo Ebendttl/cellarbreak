@@ -195,20 +195,21 @@ function Bench({ level }: { level: Level }) {
 
   async function doClaim() {
     setBusy('claim');
+    const wasSolved = solved.data === true; // a first solve may earn a new title
     const id = push('pending', `${level.slug}.Check(): presenting your claim`);
     try {
       const r = await call(address!, levelPath(level.slug), 'Check', [], '', memo('claim', level.slug));
       if (!r.ok) return fail(id, 'Check', r);
       ok(id, 'Check', r);
-      const solved = await qeval<boolean>(HUB, `HasSolved("${address}", "${level.slug}")`);
-      if (!solved) {
+      const hasIt = await qeval<boolean>(HUB, `HasSolved("${address}", "${level.slug}")`);
+      if (!hasIt) {
         update(id, 'info', `Check: ${r.detail ?? 'not yet'}`);
         setMood('neutral'); setLine(r.detail ? r.detail.replace(/^\("|" string\)$/g, '') : 'Not yet. The lock still holds.');
         return;
       }
       await qc.invalidateQueries({ queryKey: ['solves'] });
       await qc.invalidateQueries({ queryKey: ['solved', level.slug] });
-      nav(`/heist/${level.slug}`, { state: { ...runStats.current, claimHash: r.hash, path: deploy?.path } });
+      nav(`/heist/${level.slug}`, { state: { ...runStats.current, claimHash: r.hash, path: deploy?.path, fresh: !wasSolved } });
     } catch (e) { update(id, 'error', `Check: ${(e as Error).message}`); } finally { setBusy(null); }
   }
 

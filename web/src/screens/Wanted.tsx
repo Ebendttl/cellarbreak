@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { HUB, LEVELS } from '../config';
 import { solves, type Solve } from '../chain/indexer';
+import { titleFor } from '../ui/titles';
 import { qeval } from '../chain/rpc';
 import { DarkCellar, short } from '../ui/Shell';
 
@@ -35,6 +36,7 @@ export function Wanted() {
           <li key={t.player} className="poster">
             <p className="rank">No. {i + 1}</p>
             <h2>Wanted</h2>
+            {titleFor(t.casks.size) && <p className="alias">known as the {titleFor(t.casks.size)}</p>}
             <p className="for">for robbing {t.casks.size} cask{t.casks.size === 1 ? '' : 's'}</p>
             <div className="runes" aria-label={`Casks: ${[...t.casks].join(', ')}`}>
               {LEVELS.map(l => <span key={l.slug} className={t.casks.has(l.slug) ? 'on' : ''} title={l.title}>{['O', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][l.order]}</span>)}

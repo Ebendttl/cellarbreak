@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { GNOWEB_URL, HUB, LEVELS } from '../config';
 import { qeval, qrender, ugnotBalance } from '../chain/rpc';
 import { useSolves } from '../chain/hooks';
+import { titleFor } from '../ui/titles';
 import { DarkCellar, short } from '../ui/Shell';
 import { Barkeep } from '../ui/Barkeep';
 
@@ -31,6 +32,7 @@ export function Profile() {
       <div className="profile-stats">
         <div><b>{rank.data ? `No. ${rank.data}` : 'Unranked'}</b><span>on the wanted board</span></div>
         <div><b>{tapped.size} of {LEVELS.length}</b><span>casks tapped</span></div>
+        {titleFor(tapped.size) && <div><b>{titleFor(tapped.size)}</b><span>the Barkeep's name for them</span></div>}
         <div><b>{balance.data !== undefined ? (balance.data / 1e6).toFixed(2) : '…'}</b><span>GNOT on Onyx</span></div>
       </div>
       <div className="shelf">

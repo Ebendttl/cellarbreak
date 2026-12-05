@@ -475,3 +475,7 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
 .candles { --lean: 0deg; }
 .candle .flame { rotate: var(--lean); transition: rotate 420ms cubic-bezier(0.2, 1.6, 0.4, 1); }
 @media (prefers-reduced-motion: reduce) { .leather[data-flash] { animation: none; } .candle .flame { rotate: none; transition: none; } }
+
+/* player titles (ui/titles.ts) */
+.poster .alias { font: italic 400 1rem var(--font-display); color: var(--ink-faded); margin: 0; }
+.heist-card .thief-title { font: italic 400 var(--step-1) var(--font-display); color: var(--amber); margin: 0 0 var(--s-2); }

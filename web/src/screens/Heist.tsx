@@ -9,6 +9,8 @@ import { deploys, runs } from '../chain/indexer';
 import { useStore, useViewer, reducedMotion } from '../state/store';
 import { FEATURES } from '../features';
 import { GoldCounter } from '../ui/GoldCounter';
+import { useSolves } from '../chain/hooks';
+import { newTitleAt, titleFor } from '../ui/titles';
 import { Barkeep } from '../ui/Barkeep';
 import { bark } from '../ui/barks';
 import { short } from '../ui/Shell';
@@ -27,12 +29,16 @@ export function Heist() {
 function HeistScene({ level }: { level: Level }) {
   const viewer = useViewer();
   const loc = useLocation();
-  const mine = (loc.state ?? {}) as { gas?: number; bytes?: number; claimHash?: string; path?: string };
+  const mine = (loc.state ?? {}) as { gas?: number; bytes?: number; claimHash?: string; path?: string; fresh?: boolean };
+  const tally = useSolves(viewer);
+  const casks = tally.data?.length ?? 0;
+  const earned = mine.fresh ? newTitleAt(casks) : null;
   const [phase, setPhase] = useState<Phase>(reducedMotion() ? 'card' : 'lock');
   const [take, setTake] = useState(0); // bumping it replays the cinematic
   const solved = useQuery({ queryKey: ['solved', level.slug, viewer], enabled: !!viewer, queryFn: () => qeval<boolean>(HUB, `HasSolved("${viewer}", "${level.slug}")`) });
   const seal = useQuery({ queryKey: ['seal', level.slug, viewer], enabled: !!viewer && solved.data === true, queryFn: () => fetchSeal(viewer!, level.slug) });
-  const line = useMemo(() => bark('tapped'), []);
+  const tapped = useMemo(() => bark('tapped'), []);
+  const line = earned ? `From tonight they call you the ${earned}.` : tapped;
 
   // The timeline. Skipping jumps straight to the card.
   useEffect(() => {
@@ -71,7 +77,7 @@ function HeistScene({ level }: { level: Level }) {
           )}
         </div>
       )}
-      {phase === 'card' && <Card level={level} viewer={viewer} seal={seal.data ?? null} mine={mine} line={line} onReplay={() => setTake(t => t + 1)} />}
+      {phase === 'card' && <Card level={level} viewer={viewer} seal={seal.data ?? null} mine={mine} line={line} title={titleFor(casks)} onReplay={() => setTake(t => t + 1)} />}
     </section>
   );
 }
@@ -174,7 +180,7 @@ function Histogram({ values, mine, label, unit }: { values: number[]; mine?: num
   );
 }
 
-function Card({ level, viewer, seal, mine, line, onReplay }: { level: Level; viewer: string | null; seal: string | null; mine: { gas?: number; bytes?: number; claimHash?: string }; line: string; onReplay(): void }) {
+function Card({ level, viewer, seal, mine, line, title, onReplay }: { level: Level; viewer: string | null; seal: string | null; mine: { gas?: number; bytes?: number; claimHash?: string }; line: string; title: string | null; onReplay(): void }) {
   const stats = useQuery({
     queryKey: ['heist-stats', level.slug],
     queryFn: async () => ({ runs: await runs(level.slug), deploys: await deploys(level.slug) }),
@@ -213,6 +219,7 @@ function Card({ level, viewer, seal, mine, line, onReplay }: { level: Level; vie
       </div>
       <div className="info-col">
         <p className="no">Cask {['O', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][level.order]} robbed</p>
+        {title && <p className="thief-title">the {title}</p>}
         <h2>{level.title}</h2>
         <div className="bark small"><Barkeep mood="amused" size={56} /><p>“{line}”</p></div>
         <div className="hists">
