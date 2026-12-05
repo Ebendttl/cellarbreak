@@ -10,6 +10,8 @@ type State = {
   address: string | null;        // connected Adena account
   watch: string | null;          // spectator: an address to view without a wallet
   sound: boolean;
+  adena: boolean;
+  sceneReady: boolean;           // the 3D cellar's models and textures have loaded                // the Adena extension has injected window.adena
   blown: Record<string, number>; // hints revealed per level slug
   log: LogLine[];
   setAddress(a: string | null): void;
@@ -25,6 +27,8 @@ export const useStore = create<State>((set, get) => ({
   address: null,
   watch: load('th.watch', null),
   sound: load('th.sound', false),
+  sceneReady: false,
+  adena: typeof window !== 'undefined' && !!(window as { adena?: unknown }).adena,
   blown: load('th.blown', {}),
   log: [],
   setAddress: address => set({ address }),

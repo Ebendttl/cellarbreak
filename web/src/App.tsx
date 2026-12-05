@@ -45,6 +45,7 @@ export function App() {
   const poster = new URLSearchParams(loc.search).has('poster');
   const [hover, setHover] = useState<string | null>(null);
   const sound = useStore(s => s.sound);
+  const sceneReady = useStore(s => s.sceneReady);
 
   const mode: CellarMode | null = loc.pathname === '/' ? 'title' : loc.pathname === '/cellar' ? 'cellar' : null;
   // The score (lazy: its code loads only once sound is on) or, with the flag off, the old drone.
@@ -61,7 +62,7 @@ export function App() {
       {!poster && <CommandPalette />}
       {debug && !poster && <DebugFps />}
       {three && mode && (
-        <div className="cellar-stage">
+        <div className={`cellar-stage ${sceneReady ? 'ready' : ''}`} data-mode={mode}>
           <Suspense fallback={null}>
             <CellarScene mode={mode} lit={lit} debug={debug} onHover={setHover} onSelect={s => nav(`/cask/${s}`)} />
           </Suspense>

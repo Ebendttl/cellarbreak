@@ -19,6 +19,7 @@ export function Title({ three }: { three: boolean }) {
   const [addr, setAddr] = useState('');
   const valid = /^g1[02-9ac-hj-np-z]{38}$/.test(addr.trim());
   const beat = useOpening(s => s.beat);
+  const adena = useStore(s => s.adena);
   const intro = beat !== 'done';
   const line = useTyped(useState(() => bark('welcome'))[0], reached(beat, 'look'), intro);
   const heat = useRef<SVGAnimateElement>(null);
@@ -53,7 +54,7 @@ export function Title({ three }: { three: boolean }) {
         {(intro ? reached(beat, 'look') : true) && <p className="title-bark">“{line}”</p>}
         <p className={intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}>A security wargame for gno.land. Every cask in this cellar is a realm with a real flaw. Write the realm that robs it.</p>
         <div className={`title-actions ${intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}`}>
-          <button className="btn btn-brass" onClick={descend}>{address || hasAdena() ? 'Descend' : 'Descend without a wallet'}</button>
+          <button className="btn btn-brass" onClick={descend}>{address || adena ? 'Descend' : 'Descend without a wallet'}</button>
           <button className="btn btn-ghost" onClick={() => setWatching(w => !w)} aria-expanded={watching}>Watch only</button>
         </div>
         {watching && (
@@ -66,7 +67,7 @@ export function Title({ three }: { three: boolean }) {
           </form>
         )}
         {FEATURES.livingProof && <div className={intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}><ProofStrip /></div>}
-        {!hasAdena() && <p className={`fine ${intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}`}>Playing needs the <a href="https://adena.app/" target="_blank" rel="noreferrer">Adena wallet</a> on gno.land's Onyx testnet. Watching needs nothing.</p>}
+        {!adena && <p className={`fine ${intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}`}>Playing needs the <a href="https://adena.app/" target="_blank" rel="noreferrer">Adena wallet</a> on gno.land's Onyx testnet. Watching needs nothing.</p>}
       </div>
       {FEATURES.livingProof && !intro && <HeistTicker />}
     </section>

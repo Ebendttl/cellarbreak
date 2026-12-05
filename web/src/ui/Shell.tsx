@@ -72,14 +72,16 @@ export function TopBar() {
   const watch = useStore(s => s.watch);
   const doConnect = useConnect();
   const height = useChainHeight();
+  const adena = useStore(s => s.adena);
   useEffect(() => {
+    if (!adena) return;
     onAccountChange(a => useStore.getState().setAddress(a || null));
     // Returning players: reconnect silently if Adena already trusts this site.
     silentAccount().then(acct => { if (acct && !useStore.getState().address) useStore.getState().setAddress(acct.address); });
-  }, []);
+  }, [adena]); // retried once Adena turns up late
   return (
     <header className="topbar">
-      <NavLink to="/" className="mark"><img src="/brand/mark-bare.svg" alt="" width="30" height="30" />Cellar<i>break</i></NavLink>
+      <NavLink to="/" className="mark"><img src="/brand/mark-bare.svg" alt="" width="30" height="30" /><span>Cellar<i>break</i></span></NavLink>
       <nav aria-label="Main">
         <NavLink to="/cellar">Cellar</NavLink>
         <NavLink to="/codex">Codex</NavLink>
@@ -94,7 +96,7 @@ export function TopBar() {
         {FEATURES.score ? <Lever /> : <Bell />}
         {address
           ? <NavLink to={`/profile/${address}`} className="btn btn-oak">{short(address)}</NavLink>
-          : <button className="btn btn-oak" onClick={doConnect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}
+          : <button className="btn btn-oak" onClick={doConnect}>{adena ? 'Connect Adena' : 'Get Adena'}</button>}
         {!address && watch && <NavLink to={`/profile/${watch}`} className="btn btn-ghost">Watching {short(watch)}</NavLink>}
       </div>
     </header>

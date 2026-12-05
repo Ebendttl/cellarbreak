@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { LEVELS } from '../config';
 import { Painterly } from './Painterly';
 import { reached, useOpening } from '../ui/coldOpen';
+import { useStore } from '../state/store';
 
 const M = (id: string) => `/assets/models/${id}.glb`;
 const load = (id: string) => useGLTF(M(id), true, true, l => l.setMeshoptDecoder(MeshoptDecoder));
@@ -80,6 +81,12 @@ function Prop({ id, height, position, rotation = 0 }: { id: string; height: numb
       <primitive object={obj} />
     </group>
   );
+}
+
+/** Mounts only once everything in its Suspense boundary has loaded. */
+function Ready() {
+  useEffect(() => { useStore.setState({ sceneReady: true }); }, []);
+  return null;
 }
 
 /** The Barkeep gnome. On the title screen he turns to look up at the camera. */
@@ -351,6 +358,7 @@ export function CellarScene(props: Props) {
         <Prop id="treasure_chest" height={0.55} position={[3.9, 0, -1.6]} rotation={-0.5} />
         <Prop id="wooden_bucket_01" height={0.36} position={[3.4, 0, -0.5]} />
         <BakeShadows />
+        <Ready />
       </Suspense>
       <EffectComposer multisampling={0}>
         <Painterly radius={2} />

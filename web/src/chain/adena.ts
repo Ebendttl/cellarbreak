@@ -2,6 +2,17 @@
 // extension's own source (inject/message/methods). Everything is defensive:
 // fields the docs don't pin down are read optionally.
 import { CHAIN_ID, CHAIN_NAME, RPC_URL } from '../config';
+import { useStore } from '../state/store';
+
+// Adena's content script can inject window.adena after the app's first render,
+// especially on a cold cache. Keep looking for a few seconds and tell the store.
+if (typeof window !== 'undefined' && !window.adena) {
+  const started = Date.now();
+  const t = window.setInterval(() => {
+    if (window.adena) { useStore.setState({ adena: true }); window.clearInterval(t); }
+    else if (Date.now() - started > 5000) window.clearInterval(t);
+  }, 150);
+}
 
 type AdenaResponse<T = any> = { code: number; status: 'success' | 'failure'; type: string; message: string; data: T };
 type Adena = {

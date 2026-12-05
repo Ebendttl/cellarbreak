@@ -45,6 +45,7 @@ function Bench({ level }: { level: Level }) {
   const nav = useNavigate();
   const qc = useQueryClient();
   const address = useStore(s => s.address);
+  const adenaReady = useStore(s => s.adena);
   const viewer = useViewer();
   const push = useStore(s => s.push);
   const update = useStore(s => s.update);
@@ -316,7 +317,7 @@ function Bench({ level }: { level: Level }) {
 
           {/* The current step, always in view. */}
           {!robbed && <div className="next-step">
-            {!address && <button className="btn btn-brass" onClick={connect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}
+            {!address && <button className="btn btn-brass" onClick={connect}>{adenaReady ? 'Connect Adena' : 'Get Adena'}</button>}
             {address && next === 'instance' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('instance')}>Get instance</button>}
             {address && next === 'deploy' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('deploy')}>Deploy your realm</button>}
             {address && next === 'run' && (

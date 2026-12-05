@@ -105,8 +105,11 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
 }
 
 /* the cellar canvas and its CSS atmosphere */
-.cellar-stage { position: fixed; inset: 0; z-index: 0; }
-.cellar-canvas { position: absolute !important; inset: 0; }
+.cellar-stage { position: fixed; inset: 0; z-index: 0; background: #0c0a08 url('/assets/posters/title-1440.webp') center / cover; }
+.cellar-stage[data-mode=cellar] { background-image: url('/assets/posters/cellar-1440.webp'); }
+/* the poster stands in while the 3D cellar loads on a cold cache, then the canvas fades in over it */
+.cellar-canvas { position: absolute !important; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.cellar-stage.ready .cellar-canvas { opacity: 1; }
 .cellar-atmo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .cellar-atmo .flicker {
   position: absolute; inset: 0;
