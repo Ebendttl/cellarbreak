@@ -4,10 +4,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { GNOWEB_URL, HUB, levelBySlug, levelPath, type Level } from '../config';
-import { useInstance, useLevelSource } from '../chain/hooks';
-import { nextFreePath, pkgStatus, qeval } from '../chain/rpc';
+import { useInstance, useLevelSource, useMyStats, useRealm, useSeals, useSolved } from '../chain/hooks';
+import { nextFreePath, pkgStatus, qeval, qfile } from '../chain/rpc';
 import { addPackage, call, hasAdena, type TxResult } from '../chain/adena';
 import { memo } from '../chain/indexer';
 import { useStore, useViewer } from '../state/store';
@@ -27,7 +27,6 @@ type Preview = { step: Step; title: string; what: string; message: object; go():
 
 const pkgName = (path: string) => path.split('/').pop()!;
 const exportedRuns = (code: string) => [...code.matchAll(/^func\s+([A-Z]\w*)\s*\(\s*cur\s+realm\s*\)/gm)].map(m => m[1]);
-const storeKey = (slug: string, addr: string) => `th.deploy.${slug}.${addr}`;
 
 function fmt(stat: { value: unknown; format?: string }) {
   if (stat.format === 'ugnot' && typeof stat.value === 'number') return `${(stat.value / 1e6).toFixed(6)} GNOT`;
@@ -52,9 +51,15 @@ function Bench({ level }: { level: Level }) {
   const connect = useConnect();
   const source = useLevelSource(level);
   const instance = useInstance(level, viewer);
+  const realm = useRealm(level, address);
+  const solved = useSolved(level, address);
 
+  // Everything below the editor is derived from the chain on every open: the
+  // instance, the newest attacker realm, and whether the hub has the solve.
+  // Only an in-flight signature ('submitting') lives in memory.
   const [deploy, setDeploy] = useState<DeployState | null>(null);
-  const loadedFor = useRef<string | null>(null); // whose stored deploy has been read
+  const [playAgain, setPlayAgain] = useState(false);
+  const edited = useRef(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<Step | null>(null);
   const [mood, setMood] = useState<Mood>('neutral');
@@ -82,39 +87,23 @@ function Bench({ level }: { level: Level }) {
     setCode(level.starter.replaceAll('{ME}', me).replaceAll('{LEVEL}', levelPath(level.slug)).replaceAll('{PKG}', pkg));
   }, [address, level, code]);
 
-  // Persist only what the chain has confirmed. 'submitting' lives in memory: a
-  // cancelled or rejected signature must leave nothing behind after a refresh.
+  useEffect(() => { // drop what older builds kept in storage
+    try { Object.keys(localStorage).filter(k => k.startsWith('th.deploy.')).forEach(k => localStorage.removeItem(k)); } catch { /* private mode */ }
+  }, []);
   useEffect(() => {
-    if (!address || loadedFor.current !== address) return; // don't clobber storage before it's read
-    const key = storeKey(level.slug, address);
-    try {
-      if (deploy && (deploy.status === 'parked' || deploy.status === 'live')) localStorage.setItem(key, JSON.stringify(deploy));
-      else localStorage.removeItem(key);
-    } catch { /* private mode */ }
-  }, [deploy, address, level.slug]);
-
-  // When the player is known, restore their stored deploy and reconcile it with
-  // the chain: live stays live, inert is parked, a path the chain has never seen
-  // is dropped. A stored 'submitting' (older builds) is never trusted.
-  useEffect(() => {
-    loadedFor.current = address;
     if (!address) { setDeploy(null); return; }
-    let stored: DeployState | null = null;
-    try { stored = JSON.parse(localStorage.getItem(storeKey(level.slug, address)) ?? 'null'); } catch { /* ignore */ }
-    if (!stored || (stored.status !== 'parked' && stored.status !== 'live')) {
-      try { localStorage.removeItem(storeKey(level.slug, address)); } catch { /* ignore */ }
-      setDeploy(null);
-      return;
-    }
-    setDeploy(stored);
+    if (realm.data === undefined) return;
+    setDeploy(d => d?.status === 'submitting' ? d
+      : realm.data ? { path: realm.data.path, status: realm.data.status === 'live' ? 'live' : 'parked', since: d?.path === realm.data.path ? d.since : Date.now() } : null);
+  }, [address, realm.data]);
+  // Open the player's own deployed exploit in the editor, unless they've started typing.
+  useEffect(() => {
+    const path = realm.data?.status === 'live' ? realm.data.path : null;
+    if (!path || edited.current) return;
     let gone = false;
-    pkgStatus(stored.path).then(st => {
-      if (gone) return;
-      if (st === 'absent') setDeploy(null);
-      else setDeploy({ ...stored!, status: st === 'live' ? 'live' : 'parked' });
-    }).catch(() => { /* Onyx unreachable: keep it; the dark-cellar notice covers it */ });
+    qfile(`${path}/heist.gno`).then(body => { if (!gone && !edited.current) setCode(body); }).catch(() => { /* keep the starter */ });
     return () => { gone = true; };
-  }, [address, level.slug]);
+  }, [realm.data]);
 
   // While Onyx has the realm parked, poll its status: this is the "waiting for approval" moment.
   useEffect(() => {
@@ -133,6 +122,7 @@ function Bench({ level }: { level: Level }) {
   }, [deploy, push]);
 
   const hasInstance = instance.data !== null && instance.data !== undefined;
+  const robbed = !!address && solved.data === true && !playAgain;
   const gold = instance.data?.find(s => s.gold);
   const target = level.slug === 'ledger' || level.slug === 'impostor' ? 1_000_000 : undefined;
   const runs = useMemo(() => exportedRuns(code), [code]);
@@ -155,6 +145,7 @@ function Bench({ level }: { level: Level }) {
       const r = await call(address!, levelPath(level.slug), 'Instance', [], '', memo('instance', level.slug));
       if (!r.ok) return fail(id, 'Instance', r);
       ok(id, 'Instance', r); cork(); play('ledger-open', { volume: 0.6 }); setMood('neutral'); setLine('Fresh cask, fresh lock. Go on, then.');
+      setRan(false); setPlayAgain(true);
       await qc.invalidateQueries({ queryKey: ['instance', level.slug] });
     } catch (e) { update(id, 'error', `Instance: ${(e as Error).message}`); } finally { setBusy(null); }
   }
@@ -175,6 +166,7 @@ function Bench({ level }: { level: Level }) {
       ok(id, `addpkg ${pkgName(path)}`, r);
       const st = await pkgStatus(path).catch(() => 'inert' as const);
       setDeploy({ path, status: st === 'live' ? 'live' : 'parked', since: Date.now() });
+      qc.invalidateQueries({ queryKey: ['realm', level.slug] });
       if (st !== 'live') { push('info', 'Onyx parked your realm; its approver type-checks every new package before it goes live'); setLine("The clerk's reading your papers. Onyx checks every new realm before it opens."); }
       else { play('lock-click'); setLine("Papers in order. Your realm's open for business."); }
     } catch (e) {
@@ -211,12 +203,13 @@ function Bench({ level }: { level: Level }) {
         return;
       }
       await qc.invalidateQueries({ queryKey: ['solves'] });
+      await qc.invalidateQueries({ queryKey: ['solved', level.slug] });
       nav(`/heist/${level.slug}`, { state: { ...runStats.current, claimHash: r.hash, path: deploy?.path } });
     } catch (e) { update(id, 'error', `Check: ${(e as Error).message}`); } finally { setBusy(null); }
   }
 
   // What the next step is, and its exact signed message for the dry-run preview.
-  const next: Step | null = !address ? null : !hasInstance ? 'instance' : !deploy || deploy.status === 'failed' ? 'deploy'
+  const next: Step | null = !address || robbed ? null : !hasInstance ? 'instance' : !deploy || deploy.status === 'failed' ? 'deploy'
     : deploy.status !== 'live' ? null : ran ? 'claim' : 'run';
   const previews: Record<Step, () => Preview> = {
     instance: () => ({ step: 'instance', title: 'Get an instance', what: `Creates your own ${level.title} on Onyx. Nobody else can touch it.`,
@@ -285,11 +278,11 @@ function Bench({ level }: { level: Level }) {
         {/* The editor */}
         <div className="editor-pane">
           <div className="editor-head">
-            <span>{address ? `gno.land/r/${short(address)}/heist${String(level.order).padStart(2, '0')}` : 'your attacker realm'}</span>
+            <span>{address ? `gno.land/r/${short(address)}/${deploy ? pkgName(deploy.path) : `heist${String(level.order).padStart(2, '0')}`}` : 'your attacker realm'}</span>
             <span className="keys"><kbd>{MOD}</kbd> <kbd>↵</kbd> next step <kbd>{MOD}</kbd> <kbd>K</kbd> commands</span>
           </div>
           <div className="editor-wrap">
-            <Editor value={code} onChange={v => setCode(v ?? '')} language="gno" theme="cellar" beforeMount={registerGno}
+            <Editor value={code} onChange={v => { edited.current = true; setCode(v ?? ''); }} language="gno" theme="cellar" beforeMount={registerGno}
               loading={<p className="editor-loading">Sharpening the quill…</p>}
               options={{ fontFamily: 'Victor Mono, monospace', fontSize: 14, fontLigatures: true, minimap: { enabled: false }, scrollBeyondLastLine: false, wordWrap: 'on', tabSize: 4, renderLineHighlight: 'line', padding: { top: 12 } }} />
           </div>
@@ -312,8 +305,12 @@ function Bench({ level }: { level: Level }) {
             )}
           </div>
 
+          {robbed && <Robbed level={level} address={address!} busy={!!busy} realmPath={realm.data?.path}
+            onReplay={() => nav(`/heist/${level.slug}`, { state: { path: deploy?.path } })}
+            onAgain={() => act('instance')} onLook={() => setPlayAgain(true)} />}
+
           {/* The current step, always in view. */}
-          <div className="next-step">
+          {!robbed && <div className="next-step">
             {!address && <button className="btn btn-brass" onClick={connect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}
             {address && next === 'instance' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('instance')}>Get instance</button>}
             {address && next === 'deploy' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('deploy')}>Deploy your realm</button>}
@@ -326,7 +323,7 @@ function Bench({ level }: { level: Level }) {
             )}
             {address && next === 'claim' && <button className="btn btn-brass" disabled={!!busy} onClick={() => act('claim')}>Claim the cask</button>}
             {address && next && <p className="hint-key"><kbd>{MOD}</kbd> <kbd>↵</kbd></p>}
-          </div>
+          </div>}
 
           {waiting && (
             <div className="approval" role="status">
@@ -340,7 +337,7 @@ function Bench({ level }: { level: Level }) {
 
           <Terminal />
 
-          {address && (
+          {address && !robbed && (
             <div className="other-steps" aria-label="Other steps">
               {next !== 'deploy' && hasInstance && <button className="btn btn-ghost" disabled={!!busy || waiting} onClick={() => act('deploy')}>{deploy ? 'Redeploy' : 'Deploy'}</button>}
               {next !== 'run' && deploy?.status === 'live' && <button className="btn btn-ghost" disabled={!!busy} onClick={() => act('run')}>Run again</button>}
@@ -352,7 +349,7 @@ function Bench({ level }: { level: Level }) {
             <Barkeep mood={mood} size={56} />
             <p>“{line}”</p>
           </div>
-          {address && hasInstance && <button className="reset-link" disabled={!!busy} onClick={() => act('instance')}>Reset this instance</button>}
+          {address && hasInstance && !robbed && <button className="reset-link" disabled={!!busy} onClick={() => act('instance')}>Reset this instance</button>}
         </aside>
       </div>
 
@@ -371,5 +368,32 @@ function Bench({ level }: { level: Level }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** A cask this player has already robbed: their seal, their numbers, a replay and a fresh start. */
+function Robbed({ level, address, busy, realmPath, onReplay, onAgain, onLook }: { level: Level; address: string; busy: boolean; realmPath?: string; onReplay(): void; onAgain(): void; onLook(): void }) {
+  const seals = useSeals(address);
+  const stats = useMyStats(level, address);
+  // Realm size straight from the chain when the indexer has no tagged deploy.
+  const onChain = useQuery({ queryKey: ['realmsize', realmPath], enabled: !!realmPath && !stats.data?.bytes, queryFn: async () => (await qfile(`${realmPath}/heist.gno`)).length });
+  const bytes = stats.data?.bytes ?? onChain.data;
+  const seal = seals.data?.[level.title];
+  return (
+    <div className="robbed" role="status">
+      {seal && <img className="robbed-seal" src={seal} alt={`Your seal for ${level.title}`} />}
+      <div>
+        <h3>Robbed</h3>
+        <dl className="rows">
+          <div><dt>your gas</dt><dd>{stats.data?.gas ? stats.data.gas.toLocaleString('en-US') : stats.isLoading ? '…' : 'not recorded'}</dd></div>
+          <div><dt>your realm</dt><dd>{bytes ? `${bytes.toLocaleString('en-US')} bytes` : stats.isLoading ? '…' : 'not recorded'}</dd></div>
+        </dl>
+        <button className="btn btn-brass" onClick={onReplay}>Replay the heist</button>
+        <div className="robbed-more">
+          <button className="btn btn-ghost" disabled={busy} onClick={onAgain}>Reset and play again</button>
+          <button className="reset-link" onClick={onLook}>Look at the workbench</button>
+        </div>
+      </div>
+    </div>
   );
 }

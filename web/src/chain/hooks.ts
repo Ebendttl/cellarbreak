@@ -1,7 +1,8 @@
 // TanStack Query hooks over the chain reads.
 import { useQuery } from '@tanstack/react-query';
 import { HUB, LEVELS, levelPath, type Level } from '../config';
-import { chainHeight, ChainError, qeval, qfile, qrender } from './rpc';
+import { chainHeight, ChainError, latestRealm, qeval, qfile, qrender } from './rpc';
+import { deploys, runs } from './indexer';
 
 /** Onyx liveness: the block height, polled. An error means the cellar is dark. */
 export const useChainHeight = () =>
@@ -56,5 +57,26 @@ export const useInstance = (level: Level, addr: string | null) =>
         if (e instanceof ChainError && /call Instance first/.test(e.message)) return null;
         throw e;
       }
+    },
+  });
+
+/** The player's newest attacker realm for this cask (see latestRealm). */
+export const useRealm = (level: Level, addr: string | null) =>
+  useQuery({ queryKey: ['realm', level.slug, addr], enabled: !!addr, queryFn: () => latestRealm(addr!, level.order) });
+
+/** Whether the hub has a solve on record for this player and cask. */
+export const useSolved = (level: Level, addr: string | null) =>
+  useQuery({ queryKey: ['solved', level.slug, addr], enabled: !!addr, queryFn: () => qeval<boolean>(HUB, `HasSolved("${addr}", "${level.slug}")`) });
+
+/** The player's own numbers from the indexer: gas of their latest run, size of their latest realm. */
+export const useMyStats = (level: Level, addr: string | null) =>
+  useQuery({
+    queryKey: ['mystats', level.slug, addr],
+    enabled: !!addr,
+    queryFn: async () => {
+      const [r, d] = await Promise.all([runs(level.slug), deploys(level.slug)]);
+      const run = r.filter(x => x.caller === addr).sort((a, b) => b.height - a.height)[0];
+      const dep = d.filter(x => x.creator === addr).sort((a, b) => b.height - a.height)[0];
+      return { gas: run?.gas, bytes: dep?.bytes };
     },
   });

@@ -70,6 +70,20 @@ export async function chainHeight(): Promise<number> {
 }
 
 /** First free attacker path for this player and level: heist02, heist02b, heist02c… */
+/** The player's newest attacker realm for a cask, read from the chain: the last
+ *  heistNN, heistNNb, … path that exists. null if they never deployed one. */
+export async function latestRealm(player: string, order: number): Promise<{ path: string; status: 'live' | 'inert' } | null> {
+  const base = `heist${String(order).padStart(2, '0')}`;
+  let found: { path: string; status: 'live' | 'inert' } | null = null;
+  for (const suffix of ['', ...'bcdefghijklmnopqrstuvwxyz']) {
+    const path = `gno.land/r/${player}/${base}${suffix}`;
+    const st = await pkgStatus(path);
+    if (st === 'absent') break;
+    found = { path, status: st };
+  }
+  return found;
+}
+
 export async function nextFreePath(player: string, order: number): Promise<string> {
   const base = `heist${String(order).padStart(2, '0')}`;
   for (const suffix of ['', ...'bcdefghijklmnopqrstuvwxyz']) {

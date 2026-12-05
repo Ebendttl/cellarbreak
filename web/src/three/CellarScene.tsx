@@ -18,6 +18,17 @@ import { Painterly } from './Painterly';
 const M = (id: string) => `/assets/models/${id}.glb`;
 const load = (id: string) => useGLTF(M(id), true, true, l => l.setMeshoptDecoder(MeshoptDecoder));
 
+/** A radial falloff, so the tapped-cask glow has no edges. */
+const halo = (() => {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
 export type CellarMode = 'title' | 'cellar' | 'cask';
 type Props = {
   mode: CellarMode;
@@ -175,13 +186,13 @@ function Casks({ lit, focus, onSelect, onHover }: Pick<Props, 'lit' | 'focus' | 
         onPointerMove={e => { e.stopPropagation(); const i = pick(e); if (i !== hover) { setHover(i); onHover?.(i === null ? null : LEVELS[i].slug); document.body.style.cursor = 'pointer'; } }}
         onPointerOut={() => { setHover(null); onHover?.(null); document.body.style.cursor = ''; }}
         onClick={e => { e.stopPropagation(); const i = e.instanceId; if (i !== undefined) onSelect?.(LEVELS[i].slug); }} />
-      {/* a warm halo behind every tapped cask */}
+      {/* a soft warm glow on the brick behind every tapped cask */}
       {LEVELS.filter(l => lit.has(l.slug)).map(l => {
         const p = caskSlot(l.order);
         return (
           <mesh key={l.slug} position={[p.x, p.y, p.z - 0.55]}>
-            <planeGeometry args={[1.5, 1.2]} />
-            <meshBasicMaterial color="#ffb347" transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} />
+            <planeGeometry args={[1.8, 1.8]} />
+            <meshBasicMaterial map={halo} color="#ffb347" transparent opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} />
           </mesh>
         );
       })}
