@@ -6,7 +6,7 @@ Client-only polish for the first ten seconds. No contract changes. Every piece h
 | Flag | What it does | Off means |
 |---|---|---|
 | `coldOpen` | Title cinematic, about 6 s, once per browser session: darkness, a match, one candle, the light blooms while the camera comes in through the door, the title writes itself in gold, the Barkeep turns to look up and his line types in, then the buttons rise. Any key or click jumps to the final frame. Reduced motion never plays it (the title fades in). | The title screen as before. |
-| `livingProof` | Not built yet. | |
+| `livingProof` | Under the title: gold robbed (each solve and replay at the cask's payout), heists pulled, thieves, and the last heist with that thief's seal. Along the bottom, a chalk-on-slate ticker of recent claims; new ones chalk themselves in. All read from the hub's events on the Onyx indexer every 20 s. An empty cellar says so; if the indexer is down, nothing shows. | No strip, no ticker. |
 | `score` | Not built yet. | |
 
 ## Brand

@@ -1,6 +1,6 @@
 // Read-only chain access over the RPC's ABCI query endpoint. Onyx serves CORS *,
 // so the browser talks to the chain directly with no backend.
-import { RPC_URL } from '../config';
+import { HUB, RPC_URL } from '../config';
 
 export class ChainError extends Error {}
 export class ChainUnreachable extends Error {}
@@ -60,6 +60,12 @@ export async function ugnotBalance(addr: string): Promise<number> {
   return m ? Number(m[1]) : 0;
 }
 
+/** When a block was made (ms since epoch). */
+export async function blockTime(height: number): Promise<number> {
+  const res = await fetch(`${RPC_URL}/block?height=${height}`);
+  return Date.parse((await res.json()).result.block.header.time);
+}
+
 export async function chainHeight(): Promise<number> {
   try {
     const res = await fetch(`${RPC_URL}/status`);
@@ -91,4 +97,10 @@ export async function nextFreePath(player: string, order: number): Promise<strin
     if ((await pkgStatus(path)) === 'absent') return path;
   }
   throw new ChainError('all 26 attacker paths for this cask are taken');
+}
+
+/** The wax seal the hub renders for a player and level, as a data URI (null if none). */
+export async function fetchSeal(addr: string, slug: string) {
+  const md = await qrender(HUB, `seal/${addr}/${slug}`);
+  return md.match(/\((data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+)\)/)?.[1] ?? null;
 }

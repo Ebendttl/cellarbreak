@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { HUB, levelBySlug, type Level } from '../config';
-import { qeval, qrender } from '../chain/rpc';
+import { HUB, PAYOUT, levelBySlug, type Level } from '../config';
+import { fetchSeal, qeval } from '../chain/rpc';
 import { deploys, runs } from '../chain/indexer';
 import { useViewer, reducedMotion } from '../state/store';
 import { GoldCounter } from '../ui/GoldCounter';
@@ -15,13 +15,6 @@ import { coinLadder, cork, play } from '../audio/sfx';
 
 type Phase = 'lock' | 'burst' | 'coins' | 'seal' | 'bark' | 'card';
 const TIMELINE: [Phase, number][] = [['lock', 0], ['burst', 1000], ['coins', 1700], ['seal', 3700], ['bark', 4800], ['card', 6200]];
-const PAYOUT: Record<string, number> = { ledger: 1_000_000, impostor: 1_000_000, tipjar: 100_000, bard: 100_000, ale: 18_446_744, dice: 5, doorman: 1, graffiti: 1 };
-
-/** The wax seal the hub renders for this player and level, as a data URI. */
-async function fetchSeal(addr: string, slug: string) {
-  const md = await qrender(HUB, `seal/${addr}/${slug}`);
-  return md.match(/\((data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+)\)/)?.[1] ?? null;
-}
 
 export function Heist() {
   const { slug = '' } = useParams();

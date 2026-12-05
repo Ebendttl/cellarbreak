@@ -19,14 +19,14 @@ export const b64ToHex = (b: string) => Array.from(atob(b), c => c.charCodeAt(0).
 
 export type Solve = { player: string; level: string; height: number; hash: string };
 
-/** Every HeistSolved the hub emitted, newest first. */
-export async function solves(limit = 200): Promise<Solve[]> {
-  const data = await gql<{ getTransactions: any[] | null }>(`{ getTransactions(where: {success: {eq: true}, response: {events: {GnoEvent: {type: {eq: "HeistSolved"}, pkg_path: {eq: "${HUB}"}}}}}, order: {heightAndIndex: DESC}, limit: ${limit}) {
+/** Every HeistSolved (or, with type, HeistRepeated) the hub emitted, newest first. */
+export async function solves(limit = 200, type: 'HeistSolved' | 'HeistRepeated' = 'HeistSolved'): Promise<Solve[]> {
+  const data = await gql<{ getTransactions: any[] | null }>(`{ getTransactions(where: {success: {eq: true}, response: {events: {GnoEvent: {type: {eq: "${type}"}, pkg_path: {eq: "${HUB}"}}}}}, order: {heightAndIndex: DESC}, limit: ${limit}) {
     hash block_height response { events { ... on GnoEvent { type pkg_path attrs { key value } } } } } }`);
   const out: Solve[] = [];
   for (const tx of data.getTransactions ?? []) {
     for (const ev of tx.response?.events ?? []) {
-      if (ev?.type !== 'HeistSolved' || ev.pkg_path !== HUB) continue;
+      if (ev?.type !== type || ev.pkg_path !== HUB) continue;
       const a = Object.fromEntries((ev.attrs ?? []).map((x: any) => [x.key, x.value]));
       out.push({ player: a.player, level: a.level, height: Number(a.height ?? tx.block_height), hash: b64ToHex(tx.hash) });
     }

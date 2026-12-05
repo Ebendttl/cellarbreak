@@ -7,6 +7,8 @@ import { useStore } from '../state/store';
 import { cork, strike } from '../audio/sfx';
 import { reached, useOpening } from '../ui/coldOpen';
 import { bark } from '../ui/barks';
+import { FEATURES } from '../features';
+import { HeistTicker, ProofStrip } from '../ui/LivingProof';
 
 export function Title({ three }: { three: boolean }) {
   const nav = useNavigate();
@@ -63,8 +65,10 @@ export function Title({ three }: { three: boolean }) {
             </div>
           </form>
         )}
+        {FEATURES.livingProof && <div className={intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}><ProofStrip /></div>}
         {!hasAdena() && <p className={`fine ${intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}`}>Playing needs the <a href="https://adena.app/" target="_blank" rel="noreferrer">Adena wallet</a> on gno.land's Onyx testnet. Watching needs nothing.</p>}
       </div>
+      {FEATURES.livingProof && !intro && <HeistTicker />}
     </section>
   );
 }

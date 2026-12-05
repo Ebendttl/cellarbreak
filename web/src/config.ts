@@ -212,3 +212,6 @@ func Run(cur realm) {
 ];
 
 export const levelBySlug = (slug: string) => LEVELS.find(l => l.slug === slug);
+
+/** The gold a robbed cask pays out in the heist cinematic, per level. */
+export const PAYOUT: Record<string, number> = { ledger: 1_000_000, impostor: 1_000_000, tipjar: 100_000, bard: 100_000, ale: 18_446_744, dice: 5, doorman: 1, graffiti: 1 };
