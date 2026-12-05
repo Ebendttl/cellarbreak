@@ -70,6 +70,7 @@ OFL fonts above and the game's own cellar render. Licence: same as the repositor
 | `icon-512.png`, `icon-1024.png`, `apple-touch-icon.png`, `favicon-16.png`, `favicon-32.png` | App and browser icons |
 | `lockup-horizontal.png`, `lockup-stacked.png`, `readme-header.png` | Wordmark lockups |
 | `og-card.png` (1200×630), `dorahacks-cover.png` (1920×1080) | Social card and BUIDL cover |
+| `dorahacks-avatar.svg`, `dorahacks-avatar-512.png`, `dorahacks-avatar-1024.png` | DoraHacks-only avatar: warm amber-to-oxblood field, larger hat; not used on the site |
 
 Explorations and comparison boards: `assets-src/brand/`.
 

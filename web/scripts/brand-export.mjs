@@ -30,6 +30,9 @@ const jobs = [
   ['icon-1024.png', 1024, 1024, `<div style="background:#0c0a08;width:1024px;height:1024px"><img src="brand/mark.svg" width=1024 style="display:block"></div>`],
   ['icon-512.png', 512, 512, `<div style="background:#0c0a08;width:512px;height:512px"><img src="brand/mark.svg" width=512 style="display:block"></div>`],
   ['apple-touch-icon.png', 180, 180, `<div style="background:#0c0a08;width:180px;height:180px"><img src="brand/mark.svg" width=180 style="display:block"></div>`],
+  // DoraHacks only: a warm field so the tile pops on DoraHacks' dark cards. Not the site icon.
+  ['dorahacks-avatar-512.png', 512, 512, `<img src="brand/dorahacks-avatar.svg" width=512 style="display:block">`],
+  ['dorahacks-avatar-1024.png', 1024, 1024, `<img src="brand/dorahacks-avatar.svg" width=1024 style="display:block">`],
   ['favicon-32.png', 32, 32, `<img src="brand/mark-small.svg" width=32>`, true],
   ['favicon-16.png', 16, 16, `<img src="brand/mark-small.svg" width=16>`, true],
   ['lockup-horizontal.png', 1200, 300, `<div style="display:flex;align-items:center;gap:44px;height:300px;padding:0 40px">
