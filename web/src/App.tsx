@@ -10,6 +10,9 @@ import { setDrone } from './audio/sfx';
 import { DebugFps } from './ui/DebugFps';
 import { useStore } from './state/store';
 
+import { FEATURES } from './features';
+let scoreLoaded = false;
+
 const CellarScene = lazy(() => import('./three/CellarScene').then(m => ({ default: m.CellarScene })));
 const Workbench = lazy(() => import('./screens/Workbench').then(m => ({ default: m.Workbench })));
 const Heist = lazy(() => import('./screens/Heist').then(m => ({ default: m.Heist })));
@@ -44,7 +47,12 @@ export function App() {
   const sound = useStore(s => s.sound);
 
   const mode: CellarMode | null = loc.pathname === '/' ? 'title' : loc.pathname === '/cellar' ? 'cellar' : null;
-  useEffect(() => { setDrone(mode !== null && sound); }, [mode, sound]);
+  // The score (lazy: its code loads only once sound is on) or, with the flag off, the old drone.
+  const scene = !sound ? 'off' : loc.pathname.startsWith('/cask/') ? 'bench' : 'cellar';
+  useEffect(() => {
+    if (!FEATURES.score) { setDrone(mode !== null && sound); return; }
+    if (scene !== 'off' || scoreLoaded) import('./audio/score').then(s => { scoreLoaded = true; s.setScene(scene); });
+  }, [mode, sound, scene]);
 
   return (
     <>

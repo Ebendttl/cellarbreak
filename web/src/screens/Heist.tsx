@@ -6,7 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { HUB, PAYOUT, levelBySlug, type Level } from '../config';
 import { fetchSeal, qeval } from '../chain/rpc';
 import { deploys, runs } from '../chain/indexer';
-import { useViewer, reducedMotion } from '../state/store';
+import { useStore, useViewer, reducedMotion } from '../state/store';
+import { FEATURES } from '../features';
 import { GoldCounter } from '../ui/GoldCounter';
 import { Barkeep } from '../ui/Barkeep';
 import { bark } from '../ui/barks';
@@ -44,7 +45,7 @@ function HeistScene({ level }: { level: Level }) {
   }, [take]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'lock') play('lock-tumbler');
-    if (phase === 'burst') { play('cask-burst'); cork(); }
+    if (phase === 'burst') { play('cask-burst'); cork(); if (FEATURES.score && useStore.getState().sound) import('../audio/score').then(s => s.sting()); }
     if (phase === 'seal') play('plank-thud');
   }, [phase]);
 

@@ -7,7 +7,7 @@ Client-only polish for the first ten seconds. No contract changes. Every piece h
 |---|---|---|
 | `coldOpen` | Title cinematic, about 6 s, once per browser session: darkness, a match, one candle, the light blooms while the camera comes in through the door, the title writes itself in gold, the Barkeep turns to look up and his line types in, then the buttons rise. Any key or click jumps to the final frame. Reduced motion never plays it (the title fades in). | The title screen as before. |
 | `livingProof` | Under the title: gold robbed (each solve and replay at the cask's payout), heists pulled, thieves, and the last heist with that thief's seal. Along the bottom, a chalk-on-slate ticker of recent claims; new ones chalk themselves in. All read from the hub's events on the Onyx indexer every 20 s. An empty cellar says so; if the indexer is down, nothing shows. | No strip, no ticker. |
-| `score` | Not built yet. | |
+| `score` | An original tavern score composed in code (WebAudio, `web/src/audio/score.ts`): plucked strings over a low drone in the cellar, a clock tick, muted thump and tense pad at the workbench, a brass-and-strings sting when a cask bursts. Layers crossfade by screen and duck when the Barkeep's face changes and under the sting. The header bell becomes a brass lever with a one-time "Pull for sound" hint. Silent until the player pulls it; the choice is remembered; the code loads only then. | The bell and the old cellar drone. |
 
 ## Brand
 The Keyhole Cask mark and its exports live in `web/public/brand/` (see `docs/ASSETS.md`).

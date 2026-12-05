@@ -6,6 +6,7 @@ import { connect, hasAdena, onAccountChange, silentAccount } from '../chain/aden
 import { useChainHeight } from '../chain/hooks';
 import { useStore } from '../state/store';
 import { play } from '../audio/sfx';
+import { FEATURES } from '../features';
 
 export const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-4)}`;
 
@@ -27,6 +28,29 @@ export function useConnect() {
       useStore.getState().update(id, 'error', `Adena: ${(e as Error).message}`);
     }
   };
+}
+
+/** The sound switch: a brass lever. Until it has been pulled once, it says so. */
+function Lever() {
+  const sound = useStore(s => s.sound);
+  const toggle = useStore(s => s.toggleSound);
+  const [hint, setHint] = useState(() => { try { return !localStorage.getItem('th.lever') && !sound; } catch { return false; } });
+  return (
+    <span className="lever-wrap">
+      <button className="lever" aria-pressed={sound} aria-label={sound ? 'Sound on' : 'Sound off'} title={sound ? 'Sound on' : 'Sound off'}
+        onClick={() => {
+          toggle(); if (!sound) setTimeout(() => play('lock-click'), 30);
+          if (hint) { setHint(false); try { localStorage.setItem('th.lever', '1'); } catch { /* private mode */ } }
+        }}>
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <rect x="6" y="20" width="18" height="6" rx="2" fill="#7a5a2a" stroke="#c9a45a" />
+          <g className="arm"><rect x="13.5" y="6" width="3" height="16" rx="1.5" fill="#c9a45a" /><circle cx="15" cy="6" r="3.6" fill="#8e2420" stroke="#e8b04a" /></g>
+          <circle cx="15" cy="22" r="2.2" fill="#e8b04a" />
+        </svg>
+      </button>
+      {hint && <span className="lever-hint" role="note">Pull for sound</span>}
+    </span>
+  );
 }
 
 function Bell() {
@@ -67,7 +91,7 @@ export function TopBar() {
         <span className={`chain-dot ${height.isError ? 'dark' : ''}`} role="img"
           aria-label={height.isError ? 'Onyx is not answering' : `Onyx live at block ${height.data ?? '…'}`}
           title={height.isError ? 'Onyx is not answering' : `Onyx, block ${height.data ?? '…'}`} />
-        <Bell />
+        {FEATURES.score ? <Lever /> : <Bell />}
         {address
           ? <NavLink to={`/profile/${address}`} className="btn btn-oak">{short(address)}</NavLink>
           : <button className="btn btn-oak" onClick={doConnect}>{hasAdena() ? 'Connect Adena' : 'Get Adena'}</button>}

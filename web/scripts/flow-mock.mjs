@@ -57,10 +57,20 @@ const lastSigned = page => page.evaluate(() => { const s = window.__signed.at(-1
   await page.keyboard.press('Escape');
   await page.locator('.cold').waitFor({ state: 'detached', timeout: 10_000 }).catch(() => fail('a key did not skip the cold open'));
   await expectVisible(page.locator('.title-actions').getByRole('button', { name: /Descend/ }), 'skip lands on the final frame');
+  // the brass lever: a first-visit hint, sound on when pulled, the score starts without errors
+  await expectVisible(page.locator('.lever-hint'), 'first visit shows "Pull for sound"');
+  await page.locator('.lever').click();
+  if ((await page.locator('.lever').getAttribute('aria-pressed')) !== 'true') fail('the lever did not turn sound on');
+  if (await page.locator('.lever-hint').count()) fail('the hint stayed after one pull');
+  await page.waitForTimeout(2500);
+  console.log('ok: lever pulled, score playing');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
   if (await page.locator('.cold').count()) fail('cold open played twice in one session');
   console.log('ok: once per session');
+  await page.goto(`${URL}/cask/ledger`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000); // the score crossfades to the workbench layer
+  await page.locator('.lever').click(); // and off again, so later steps run silent
   if (errors.length) fail(`page errors: ${errors.join('; ')}`);
   await page.close();
 }

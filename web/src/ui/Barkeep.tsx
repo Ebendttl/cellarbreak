@@ -1,4 +1,6 @@
-import type { JSX } from "react";
+import { useEffect, type JSX } from "react";
+import { FEATURES } from "../features";
+import { useStore } from "../state/store";
 // The Barkeep: a 2D gnome portrait in three moods. Only the brows, eyes and
 // mouth change between moods, so a switch can tween instead of cutting.
 export type Mood = 'neutral' | 'amused' | 'alarmed';
@@ -20,6 +22,8 @@ const MOUTH: Record<Mood, string> = {
 };
 
 export function Barkeep({ mood = 'neutral', size = 96, title = 'The Barkeep' }: { mood?: Mood; size?: number; title?: string }) {
+  // The score dips when the Barkeep's face changes, as if he is about to speak.
+  useEffect(() => { if (FEATURES.score && useStore.getState().sound) import('../audio/score').then(s => s.duck()); }, [mood]);
   return (
     <svg viewBox="0 0 160 160" width={size} height={size} role="img" aria-label={`${title}, ${mood}`} className="barkeep">
       <defs>

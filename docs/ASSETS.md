@@ -72,3 +72,9 @@ OFL fonts above and the game's own cellar render. Licence: same as the repositor
 | `og-card.png` (1200×630), `dorahacks-cover.png` (1920×1080) | Social card and BUIDL cover |
 
 Explorations and comparison boards: `assets-src/brand/`.
+
+## Music (original work, 2026-12-05)
+
+The tavern score is synthesised at runtime by `web/src/audio/score.ts` (WebAudio oscillators,
+filters and noise; no samples, no files). Composed for this project. Licence: MIT, as the repository.
+The match strike in `web/src/audio/sfx.ts` is synthesised the same way.

@@ -61,6 +61,15 @@ code, kbd, pre, .mono { font-family: var(--font-mono); }
 .btn-brass:hover { filter: brightness(1.06); }
 .btn-brass:hover::after { transform: translateX(420%) skewX(-18deg); transition: transform 700ms var(--ease-out); }
 .btn-brass:active { transform: translateY(4px); box-shadow: inset 0 2px 6px rgba(90, 62, 20, 0.45), 0 0 0 #6b4e1e; }
+.lever-wrap { position: relative; display: inline-flex; }
+.lever { appearance: none; background: none; border: 1px solid var(--oak-grain); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: grid; place-items: center; }
+.lever .arm { transform-origin: 15px 22px; transform: rotate(-38deg); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.lever[aria-pressed='true'] .arm { transform: rotate(38deg); }
+.lever[aria-pressed='true'] { box-shadow: var(--glow-candle); }
+.lever-hint { position: absolute; top: calc(100% + 8px); right: -4px; white-space: nowrap; font: italic 400 .875rem var(--font-display); color: var(--soot); background: var(--amber); padding: 4px 10px; border-radius: 6px; pointer-events: none; animation: hint 2.4s ease-in-out infinite; }
+.lever-hint::before { content: ''; position: absolute; top: -5px; right: 18px; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--amber); }
+@keyframes hint { 50% { translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { .lever .arm { transition: none; } .lever-hint { animation: none; } }
 .bell { appearance: none; background: none; border: 1px solid var(--oak-grain); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; color: var(--brass); display: grid; place-items: center; }
 .bell[aria-pressed='true'] { color: var(--amber); box-shadow: var(--glow-candle); }
 kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3px 6px; border: 1px solid var(--oak-grain); border-bottom-width: 2px; border-radius: 3px; background: var(--oak); }
