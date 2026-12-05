@@ -250,10 +250,10 @@ function Card({ level, viewer, seal, mine, line, title, onReplay }: { level: Lev
     if (gasMine) ctx.fillText(`exploit gas   ${gasMine.toLocaleString('en-US')}`, 400, 360);
     if (bytesMine) ctx.fillText(`realm size    ${bytesMine.toLocaleString('en-US')} bytes`, 400, 400);
     if (viewer) ctx.fillText(`thief         ${short(viewer)}`, 400, 440);
-    ctx.fillStyle = '#efe3c8'; ctx.font = '36px "IM Fell English"'; ctx.fillText('Tavern Heist', 70, 570);
+    ctx.fillStyle = '#efe3c8'; ctx.font = '36px "IM Fell English"'; ctx.fillText('Cellarbreak', 70, 570);
     ctx.fillStyle = '#b3a58c'; ctx.font = '22px "Figtree"'; ctx.fillText('a security wargame for gno.land', 290, 570);
     const a = document.createElement('a');
-    a.download = `tavern-heist-${level.slug}.png`; a.href = c.toDataURL('image/png'); a.click();
+    a.download = `cellarbreak-${level.slug}.png`; a.href = c.toDataURL('image/png'); a.click();
   }
 
   return (

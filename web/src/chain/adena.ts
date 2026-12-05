@@ -31,7 +31,7 @@ export type Account = { address: string; chainId: string };
 /** Asks Adena to trust this site, then puts it on Onyx. */
 export async function connect(): Promise<Account> {
   const a = adena();
-  const est = await a.AddEstablish('Tavern Heist');
+  const est = await a.AddEstablish('Cellarbreak');
   if (est.status !== 'success' && est.type !== 'ALREADY_CONNECTED') throw new WalletError(est.message || 'connection refused');
   await ensureOnyx();
   return account();

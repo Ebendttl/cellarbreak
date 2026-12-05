@@ -18,12 +18,10 @@ const base = `<base href="file://${pub}/">
 @font-face{font-family:Fig;src:url(fonts/figtree-400-latin.woff2)}
 html,body{margin:0;background:transparent}
 .word{font-family:Fell;color:#efe3c8;line-height:1;white-space:nowrap;font-kerning:normal}
-.word i{color:#e8b04a;font-style:italic;margin-left:.04em}
-/* hand kerning: T over a, and the italic H after the space */
-.word .ta{margin-left:-.06em}
+.word i{color:#e8b04a;font-style:italic;margin-left:.02em}
 .tag{font-family:Fig;color:#b3a58c}
 </style>`;
-const word = '<span class=word>T<span class=ta>avern</span> <i>Heist</i></span>';
+const word = '<span class=word>Cellar<i>break</i></span>';
 
 const jobs = [
   // [file, width, height, html, transparent?]. App icons are full-bleed: platforms round the corners.

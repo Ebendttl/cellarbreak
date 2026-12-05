@@ -1,6 +1,7 @@
-# Tavern Heist — project memory
+# Cellarbreak — project memory
 
-Tavern Heist is a security wargame for Gno.land (think Ethernaut, rebuilt for Gno's
+Cellarbreak (formerly Tavern Heist; the on-chain namespace `nym-tavernheist001` and the
+`tavern-heist:*` transaction memos keep the old name) is a security wargame for Gno.land (think Ethernaut, rebuilt for Gno's
 interrealm security model). Each level is a deliberately vulnerable realm ("a cask in
 the tavern cellar"). Players write and deploy an attacker realm, drain the cask, and
 earn an on-chain trophy. Built for the Gnome Tavern Hackathon on DoraHacks.

@@ -49,7 +49,7 @@ export function Title({ three }: { three: boolean }) {
           <feDisplacementMap in="SourceGraphic" scale="0"><animate ref={heat} attributeName="scale" values="14;6;0" dur="1.9s" begin="indefinite" fill="freeze" /></feDisplacementMap></filter>
       </svg>
       <div className="title-card" data-intro={intro || undefined}>
-        <h1 id="title-h" className={intro && reached(beat, 'title') ? 'writing' : intro ? 'pre' : ''}>Tavern <i>Heist</i></h1>
+        <h1 id="title-h" className={intro && reached(beat, 'title') ? 'writing' : intro ? 'pre' : ''}>Cellar<i>break</i></h1>
         {(intro ? reached(beat, 'look') : true) && <p className="title-bark">“{line}”</p>}
         <p className={intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}>A security wargame for gno.land. Every cask in this cellar is a realm with a real flaw. Write the realm that robs it.</p>
         <div className={`title-actions ${intro ? (reached(beat, 'ready') ? 'rise' : 'pre') : ''}`}>

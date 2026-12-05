@@ -1,4 +1,4 @@
-/* Tavern Heist — Candlelight Noir design tokens. Source of truth: docs/DESIGN.md.
+/* Cellarbreak — Candlelight Noir design tokens. Source of truth: docs/DESIGN.md.
    Contrast is proven by scripts/contrast.mjs; change a colour, rerun it. */
 :root {
   /* The cellar: one light source, everything else falls to soot. */

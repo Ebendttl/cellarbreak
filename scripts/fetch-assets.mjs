@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Downloads the CC0 source assets for Tavern Heist into assets-src/ so the asset
+// Downloads the CC0 source assets for Cellarbreak into assets-src/ so the asset
 // pipeline is reproducible. Every asset here is CC0 (Poly Haven); each one also
 // gets a row in docs/ASSETS.md. Re-running skips files already on disk.
 //

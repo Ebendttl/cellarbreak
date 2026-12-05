@@ -1,5 +1,11 @@
 # Deployments
 
+**Brand name vs on-chain names.** The game is called Cellarbreak (renamed from Tavern Heist on
+2026-12-05). On-chain identifiers keep the old name, because deployed paths are immutable and
+existing transactions already carry them: the namespace `nym-tavernheist001`, every realm path under
+it, and the `tavern-heist:<kind>:<slug>` memos the client writes (the stats and the Agents board read
+them back). Players see Cellarbreak everywhere except inside a realm path.
+
 ## Onyx (`onyx-1`), 2026-12-05: v2 (current)
 
 Every redeploy resets the leaderboard, so v2 bundles all pending contract changes:
