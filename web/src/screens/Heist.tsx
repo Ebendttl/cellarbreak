@@ -11,6 +11,7 @@ import { FEATURES } from '../features';
 import { GoldCounter } from '../ui/GoldCounter';
 import { useSolves } from '../chain/hooks';
 import { newTitleAt, titleFor } from '../ui/titles';
+import { CUT, CutLedger, CutLock, CutStage, STAMP_AT, phaseAt } from './heistCut';
 import { Barkeep } from '../ui/Barkeep';
 import { bark } from '../ui/barks';
 import { short } from '../ui/Shell';
@@ -42,14 +43,20 @@ function HeistScene({ level }: { level: Level }) {
 
   // The timeline. Skipping jumps straight to the card.
   useEffect(() => {
-    if (phase === 'card' && take === 0) return;
+    if (phase === 'card' && take === 0 && !(FEATURES.directorsCut && reducedMotion())) return;
     setPhase('lock');
+    if (FEATURES.directorsCut) { // the cut keeps its own clock; only Esc/Enter is needed here
+      const skip = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') setPhase('card'); };
+      addEventListener('keydown', skip);
+      return () => removeEventListener('keydown', skip);
+    }
     const timers = TIMELINE.slice(1).map(([p, at]) => setTimeout(() => setPhase(p), at));
     const skip = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') setPhase('card'); };
     addEventListener('keydown', skip);
     return () => { timers.forEach(clearTimeout); removeEventListener('keydown', skip); };
   }, [take]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (FEATURES.directorsCut) return; // the cut plays its own foley in time with its beats
     if (phase === 'lock') play('lock-tumbler');
     if (phase === 'burst') { play('cask-burst'); cork(); if (FEATURES.score && useStore.getState().sound) import('../audio/score').then(s => s.sting()); }
     if (phase === 'seal') play('plank-thud');
@@ -64,7 +71,8 @@ function HeistScene({ level }: { level: Level }) {
     <section className={`heist ${shaking ? 'shake' : ''} phase-${phase}`} aria-labelledby="heist-h">
       <h1 id="heist-h" className="sr-only">{level.title} robbed</h1>
       {phase !== 'card' && <button className="btn btn-ghost skip-cine" onClick={() => setPhase('card')}>Skip <kbd>Esc</kbd></button>}
-      {phase !== 'card' && (
+      {phase !== 'card' && FEATURES.directorsCut && <DirectorsCut key={take} level={level} seal={seal.data ?? null} line={line} onDone={() => setPhase('card')} />}
+      {phase !== 'card' && !FEATURES.directorsCut && (
         <div className="stage" aria-hidden="true">
           <Cask phase={phase} />
           {(phase === 'coins' || phase === 'seal' || phase === 'bark') && <CoinBurst />}
@@ -79,6 +87,42 @@ function HeistScene({ level }: { level: Level }) {
       )}
       {phase === 'card' && <Card level={level} viewer={viewer} seal={seal.data ?? null} mine={mine} line={line} title={titleFor(casks)} onReplay={() => setTake(t => t + 1)} />}
     </section>
+  );
+}
+
+/** The director's cut (screens/heistCut.tsx): lock, slow-motion tumblers, the
+ *  head breaking into boards, coins into the ledger, the seal stamped. */
+function DirectorsCut({ level, seal, line, onDone }: { level: Level; seal: string | null; line: string; onDone(): void }) {
+  const hold = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('hold')) || null : null;
+  const reduced = reducedMotion();
+  const [t0] = useState(() => performance.now());
+  const [ms, setMs] = useState(hold ?? (reduced ? 600 : 0));
+  useEffect(() => {
+    if (hold !== null) return;
+    if (reduced) { // three still frames: the lock, the break, the seal
+      const seq = [600, 2300, 4600];
+      const timers = [setTimeout(() => setMs(seq[1]), 1500), setTimeout(() => setMs(seq[2]), 3000), setTimeout(onDone, 4500)];
+      return () => timers.forEach(clearTimeout);
+    }
+    play('lock-tumbler', { rate: 0.8 });
+    const timers = [...CUT.map(([, at]) => at), STAMP_AT].map(at => setTimeout(() => setMs(at), at));
+    timers.push(setTimeout(() => { play('cask-burst'); cork(); if (FEATURES.score && useStore.getState().sound) import('../audio/score').then(s => s.sting()); }, 1500));
+    timers.push(setTimeout(() => play('plank-thud'), STAMP_AT));
+    timers.push(setTimeout(onDone, 6600));
+    return () => timers.forEach(clearTimeout);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const phase = phaseAt(ms);
+  const stamped = ms >= STAMP_AT;
+  return (
+    <div className={`cut phase-${phase} ${stamped ? 'stamped' : ''} ${reduced ? 'still' : ''}`} aria-hidden="true">
+      <CutStage t0={t0} hold={reduced ? ms : hold} reduced={reduced} />
+      <CutLock phase={phase} />
+      <CutLedger phase={phase} />
+      {ms >= 1900 && <div className="stage-gold fire"><GoldCounter value={PAYOUT[level.slug] ?? 1} target={1} label="" /></div>}
+      {ms >= 3900 && seal && <div className="cut-seal"><img src={seal} alt="" /><span className="drip" /></div>}
+      <div className="cut-flash" />
+      <div className="bark cine"><Barkeep mood={stamped ? 'amused' : 'neutral'} size={84} />{ms >= 5000 && <p>“{line}”</p>}</div>
+    </div>
   );
 }
 

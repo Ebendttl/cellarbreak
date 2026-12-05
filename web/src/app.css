@@ -479,3 +479,51 @@ kbd { font: 400 var(--step--1)/1 var(--font-mono); color: var(--ash); padding: 3
 /* player titles (ui/titles.ts) */
 .poster .alias { font: italic 400 1rem var(--font-display); color: var(--ink-faded); margin: 0; }
 .heist-card .thief-title { font: italic 400 var(--step-1) var(--font-display); color: var(--amber); margin: 0 0 var(--s-2); }
+
+/* director's cut (screens/heistCut.tsx) */
+.cut { position: absolute; inset: 0; overflow: hidden; }
+/* the zoom happens inside the canvas; only the small lock scales here */
+.cut-lock { transition: scale .8s ease-in-out; }
+.cut.phase-test .cut-lock { scale: 1.03; }
+.cut.phase-tumbler .cut-lock { scale: 1.08; }
+.cut-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cut.phase-tumbler::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 40% 40% at 50% 44%, transparent, rgba(0, 0, 0, .55)); }
+.cut-lock { position: absolute; width: 120px; left: calc(50% - 60px); top: calc(44% - 60px); }
+.cut-lock .dial { transform-origin: 60px 60px; }
+.cut-lock.test .dial { animation: wiggle .7s ease-in-out both; }
+.cut-lock.tumbler .dial { animation: align .8s cubic-bezier(.6, 0, .2, 1) both; }
+.cut-lock .pin { transform-box: fill-box; }
+.cut-lock.tumbler .pin { animation: pin .22s cubic-bezier(.3, 1.6, .5, 1) both; }
+.cut-lock.tumbler .p0 { animation-delay: .2s; } .cut-lock.tumbler .p1 { animation-delay: .4s; } .cut-lock.tumbler .p2 { animation-delay: .6s; }
+@keyframes wiggle { 30% { rotate: -14deg; } 60% { rotate: 9deg; } 100% { rotate: 0deg; } }
+@keyframes align { to { rotate: 90deg; } }
+@keyframes pin { to { translate: 0 -22px; } }
+.cut-ledger { position: absolute; left: calc(50% - 120px); top: calc(80% - 24px); width: 240px; height: 48px; perspective: 600px; }
+.cut-ledger .cover { position: absolute; top: 0; width: 50%; height: 100%; background: linear-gradient(#efe3c8, #d9c79f); border: 4px solid #5a2e1a; box-shadow: 0 10px 24px rgba(0, 0, 0, .6); }
+.cut-ledger .cover.l { left: 0; border-radius: 6px 0 0 6px; transform: skewY(-4deg); }
+.cut-ledger .cover.r { right: 0; border-radius: 0 6px 6px 0; transform: skewY(4deg); }
+.cut-ledger .leaf { position: absolute; left: 50%; top: 4px; width: 46%; height: calc(100% - 8px); background: #f3ead2; transform-origin: 0 50%; border-radius: 0 4px 4px 0; opacity: 0; }
+.cut-ledger.flipping .leaf { animation: leaf .5s ease-in-out infinite; }
+@keyframes leaf { 0% { opacity: 1; transform: rotateY(0); } 100% { opacity: 1; transform: rotateY(-180deg); } }
+.stage-gold.fire { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); animation: slam .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+.stage-gold.fire output { font-size: clamp(4rem, 9vw, 7.5rem); text-shadow: 0 0 12px #ffcf7a, 0 -8px 24px #e8722a, 0 -18px 44px rgba(232, 80, 30, .6); }
+/* the flames: a separate glow layer that only changes opacity and scale, so it never repaints the digits */
+.stage-gold.fire::before { content: ''; position: absolute; inset: -30% -10% 20%; background: radial-gradient(ellipse 50% 60% at 50% 70%, rgba(255, 160, 60, .55), rgba(232, 80, 30, .25) 45%, transparent 70%); pointer-events: none; z-index: -1; animation: fire .14s ease-in-out infinite alternate; will-change: opacity, transform; }
+@keyframes slam { from { scale: 2.2; opacity: 0; } }
+@keyframes fire { from { opacity: .75; scale: 1 .95; } to { opacity: 1; scale: 1.04 1.08; } }
+.cut-seal { position: absolute; width: 160px; height: 160px; left: calc(50% - 80px); top: calc(80% - 112px); animation: drop .35s cubic-bezier(.55, 0, .9, .5) both; }
+.cut-seal img { width: 100%; height: 100%; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .7)); }
+@keyframes drop { from { translate: 0 -62vh; scale: 1.35; rotate: -20deg; } to { translate: 0 0; scale: 1; rotate: -6deg; } }
+.cut-seal .drip { position: absolute; left: 58%; top: 86%; width: 12px; height: 16px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #8e2420; opacity: 0; }
+.cut.stamped .cut-seal .drip { animation: drip 1.2s ease-in .15s both; }
+@keyframes drip { 0% { opacity: 1; translate: 0 0; scale: .4 .6; } 60% { opacity: 1; translate: 0 16px; scale: 1 1.3; } 100% { opacity: 1; translate: 0 22px; scale: 1 1; } }
+.cut-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 78%, rgba(255, 207, 122, .85), rgba(232, 176, 74, .25) 45%, transparent 75%); opacity: 0; }
+.cut.stamped .cut-flash { animation: flash .45s ease-out both; }
+.cut.stamped .cut-seal { animation: drop .35s cubic-bezier(.55, 0, .9, .5) both, cut-shake .32s linear; }
+.cut.stamped .cut-ledger { animation: cut-shake .32s linear; }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cut-shake { 20% { translate: -7px 4px; } 40% { translate: 6px -5px; } 60% { translate: -4px -3px; } 80% { translate: 3px 2px; } }
+.cut .bark.cine { position: absolute; left: var(--s-6); bottom: var(--s-6); right: auto; top: auto; transform: none; translate: none; display: flex; align-items: center; gap: var(--s-3); max-width: min(560px, calc(100% - 2 * var(--s-6))); }
+.cut.still, .cut.still * { animation: none !important; transition: none !important; }
+.cut.still .cut-seal .drip { opacity: 1; translate: 0 22px; }
+@media (prefers-reduced-motion: reduce) { .cut, .cut * { animation: none !important; transition: none !important; } }

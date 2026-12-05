@@ -127,7 +127,7 @@ const lastSigned = page => page.evaluate(() => { const s = window.__signed.at(-1
   await shot(page, 'heist-card');
   await expectVisible(page.locator('.heist-card .thief-title'), 'the card shows the thief\'s title');
   await page.getByRole('button', { name: /Replay the heist/ }).click();
-  await expectVisible(page.locator('.stage'), 'Replay plays the cinematic again');
+  await expectVisible(page.locator('.stage, .cut'), 'Replay plays the cinematic again');
   if (errors.length) fail(`page errors: ${errors.join('; ')}`);
   await page.close();
 }
