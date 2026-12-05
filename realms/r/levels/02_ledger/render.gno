@@ -17,7 +17,7 @@ func Render(path string) string {
 	shown, player := heistkit.ParseLevelPath(path)
 	state := ""
 	if player != "" && books.Has(player.String()) {
-		state = "Your balance: **" + strconv.FormatInt(BalanceOf(player, player.String()), 10) + "** · target: " + strconv.FormatInt(Target, 10)
+		state = "Your balance: **" + strconv.FormatInt(BalanceOf(player, player.String()), 10) + "**, target: " + strconv.FormatInt(Target, 10)
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,

@@ -20,6 +20,22 @@
    "decision": "allow",
    "reason": "no page was found in /home/ebendttl/portfolio-projects/tavern-heist/web; told once, stop allowed",
    "stopHookActive": true
+  },
+  {
+   "at": "2026-12-04T19:09:36.614Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no page was found in /home/ebendttl/portfolio-projects/tavern-heist/web; told once, stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-05T04:01:58.284Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "index.html has no <main> or <section> yet; told once, stop allowed",
+   "stopHookActive": false
   }
  ],
  "max": 3,

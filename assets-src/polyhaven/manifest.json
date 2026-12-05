@@ -1,0 +1,146 @@
+[
+  {
+    "id": "wooden_lounge",
+    "kind": "hdri",
+    "res": "1k",
+    "why": "warm wooden interior light for the cellar",
+    "authors": "Greg Zaal",
+    "url": "https://polyhaven.com/a/wooden_lounge",
+    "bytes": 1631135
+  },
+  {
+    "id": "oak_wood_planks",
+    "kind": "texture",
+    "res": "1k",
+    "why": "the workbench and floor boards",
+    "authors": "Dimitrios Savva",
+    "url": "https://polyhaven.com/a/oak_wood_planks",
+    "bytes": 2048424
+  },
+  {
+    "id": "castle_brick_07",
+    "kind": "texture",
+    "res": "1k",
+    "why": "cellar walls",
+    "authors": "Rob Tuytel",
+    "url": "https://polyhaven.com/a/castle_brick_07",
+    "bytes": 1925150
+  },
+  {
+    "id": "clay_plaster",
+    "kind": "texture",
+    "res": "1k",
+    "why": "plastered arches",
+    "authors": "Amal Kumar",
+    "url": "https://polyhaven.com/a/clay_plaster",
+    "bytes": 1524722
+  },
+  {
+    "id": "wine_barrel_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "the cask (stand-in hero prop)",
+    "authors": "James Ray Cock",
+    "url": "https://polyhaven.com/a/wine_barrel_01",
+    "bytes": 924683
+  },
+  {
+    "id": "wooden_barrels_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "cask racks",
+    "authors": "James Ray Cock",
+    "url": "https://polyhaven.com/a/wooden_barrels_01",
+    "bytes": 7490847
+  },
+  {
+    "id": "treasure_chest",
+    "kind": "model",
+    "res": "1k",
+    "why": "the lockbox",
+    "authors": "Rico Cilliers",
+    "url": "https://polyhaven.com/a/treasure_chest",
+    "bytes": 5483750
+  },
+  {
+    "id": "wooden_lantern_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "hanging lantern",
+    "authors": "James Ray Cock",
+    "url": "https://polyhaven.com/a/wooden_lantern_01",
+    "bytes": 3768780
+  },
+  {
+    "id": "wooden_candlestick",
+    "kind": "model",
+    "res": "1k",
+    "why": "candles on the table",
+    "authors": "Josh Dean",
+    "url": "https://polyhaven.com/a/wooden_candlestick",
+    "bytes": 8429072
+  },
+  {
+    "id": "wooden_crate_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "filler",
+    "authors": "James Ray Cock",
+    "url": "https://polyhaven.com/a/wooden_crate_01",
+    "bytes": 2277087
+  },
+  {
+    "id": "wooden_crate_02",
+    "kind": "model",
+    "res": "1k",
+    "why": "filler",
+    "authors": "James Ray Cock, Jurita Burger",
+    "url": "https://polyhaven.com/a/wooden_crate_02",
+    "bytes": 2236220
+  },
+  {
+    "id": "wooden_bucket_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "filler",
+    "authors": "James Ray Cock",
+    "url": "https://polyhaven.com/a/wooden_bucket_01",
+    "bytes": 2331642
+  },
+  {
+    "id": "wine_bottles_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "the bar shelf",
+    "authors": "Rico Cilliers, Jurita Burger",
+    "url": "https://polyhaven.com/a/wine_bottles_01",
+    "bytes": 3909317
+  },
+  {
+    "id": "wooden_stool_02",
+    "kind": "model",
+    "res": "1k",
+    "why": "bar stools",
+    "authors": "Kuutti Siitonen",
+    "url": "https://polyhaven.com/a/wooden_stool_02",
+    "bytes": 2656017
+  },
+  {
+    "id": "round_wooden_table_01",
+    "kind": "model",
+    "res": "1k",
+    "why": "the workbench table",
+    "authors": "Ulan Cabanilla",
+    "url": "https://polyhaven.com/a/round_wooden_table_01",
+    "bytes": 550374
+  },
+  {
+    "id": "garden_gnome",
+    "kind": "model",
+    "res": "1k",
+    "why": "Barkeep stand-in (static)",
+    "authors": "Bhargav Kubal",
+    "url": "https://polyhaven.com/a/garden_gnome",
+    "bytes": 2454539
+  }
+]

@@ -30,9 +30,11 @@ type Page struct {
 // Render lays out the page.
 func (p Page) Render() string {
 	var b strings.Builder
-	b.WriteString("# Cask " + Numeral(p.Order) + " · " + Text(p.Title) + "\n\n")
+	b.WriteString("# " + Text(p.Title) + "\n\n*Cask " + Numeral(p.Order) + "*\n\n")
 	b.WriteString("> " + p.Lore + "\n>\n> — the Barkeep\n\n")
-	b.WriteString("**Threat:** " + Text(p.Threat) + " · **Review guide:** [" + Text(p.QC) + "](" + sanitize.URL(p.DocsURL) + ") · **Solved by:** " + strconv.Itoa(p.Solvers) + "\n\n")
+	b.WriteString("- **Threat:** " + Text(p.Threat) + "\n")
+	b.WriteString("- **Review guide:** [" + Text(p.QC) + "](" + sanitize.URL(p.DocsURL) + ")\n")
+	b.WriteString("- **Solved by:** " + strconv.Itoa(p.Solvers) + "\n\n")
 	b.WriteString("Read the lock: [" + Text(p.File) + "](" + SourceLink(p.PkgPath, p.File) + ")\n\n")
 	if len(p.Actions) > 0 {
 		b.WriteString("## Actions\n\n")

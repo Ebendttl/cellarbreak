@@ -16,7 +16,7 @@ func Render(path string) string {
 	state := ""
 	if player != "" && jars.Has(player.String()) {
 		state = "Jar " + heistkit.Code(JarAddress(player).String()) + " holds **" + heistkit.Ugnot(JarBalance(player)) +
-			"** · your credit: " + heistkit.Ugnot(Credit(player))
+			"**, your credit: " + heistkit.Ugnot(Credit(player))
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,

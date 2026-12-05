@@ -18,7 +18,7 @@ func Render(path string) string {
 	state := ""
 	if player != "" && stages.Has(player.String()) {
 		state = "Purse " + heistkit.Code(PurseAddress(player).String()) + " holds **" + heistkit.Ugnot(PurseBalance(player)) +
-			"** · encores played: " + strconv.Itoa(Encores(player))
+			"**, encores played: " + strconv.Itoa(Encores(player))
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,

@@ -17,7 +17,7 @@ func Render(path string) string {
 	shown, player := heistkit.ParseLevelPath(path)
 	state := ""
 	if player != "" && tables.Has(player.String()) {
-		state = "Rolls thrown: " + strconv.Itoa(Nonce(player)) + " · best streak: **" + strconv.Itoa(Best(player)) + "** of " + strconv.Itoa(Streak)
+		state = "Rolls thrown: " + strconv.Itoa(Nonce(player)) + ", best streak: **" + strconv.Itoa(Best(player)) + "** of " + strconv.Itoa(Streak)
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,

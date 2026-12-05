@@ -72,7 +72,7 @@ func renderHome(player address) string {
 	}
 	b.WriteString(heistkit.Image("The cellar: one cask per level", heistkit.CellarMap(labels, lit)) + "\n\n")
 	if player != "" {
-		b.WriteString("Showing casks tapped by " + heistkit.Code(player.String()) + " · [trophy shelf](" + heistkit.WebPath(selfPath) + ":player/" + player.String() + ")\n\n")
+		b.WriteString("Showing casks tapped by " + heistkit.Code(player.String()) + ". See the [trophy shelf](" + heistkit.WebPath(selfPath) + ":player/" + player.String() + ")\n\n")
 	} else {
 		b.WriteString("Add `?player=<your g1 address>` to this page to light the casks you've tapped.\n\n")
 	}

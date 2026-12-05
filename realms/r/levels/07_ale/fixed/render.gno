@@ -17,8 +17,8 @@ func Render(path string) string {
 	shown, player := heistkit.ParseLevelPath(path)
 	state := ""
 	if player != "" && taprooms.Has(player.String()) {
-		state = "Your tankard: **" + strconv.FormatUint(Pints(player, player), 10) + "** pints · the house: " +
-			strconv.FormatUint(Pints(player, house), 10) + " · total ever brewed: " + strconv.FormatUint(Supply, 10)
+		state = "Your tankard: **" + strconv.FormatUint(Pints(player, player), 10) + "** pints, the house: " +
+			strconv.FormatUint(Pints(player, house), 10) + ", total ever brewed: " + strconv.FormatUint(Supply, 10)
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,

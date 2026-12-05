@@ -27,3 +27,9 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Raw CC0 downloads are reproducible with scripts/fetch-assets.mjs; keep only the manifest.
+assets-src/polyhaven/*
+!assets-src/polyhaven/manifest.json
+assets-src/kenney/
+web/node_modules/

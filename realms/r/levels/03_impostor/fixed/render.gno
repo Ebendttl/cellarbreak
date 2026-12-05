@@ -17,8 +17,8 @@ func Render(path string) string {
 	shown, player := heistkit.ParseLevelPath(path)
 	state := ""
 	if player != "" && vaults.Has(player.String()) {
-		state = "Vault credit: **" + strconv.FormatInt(Credit(player), 10) + "** · doubloons struck: " +
-			strconv.FormatInt(Struck(player), 10) + " of " + strconv.FormatInt(MintCap, 10) + " · target: " + strconv.FormatInt(Target, 10)
+		state = "Vault credit: **" + strconv.FormatInt(Credit(player), 10) + "**, doubloons struck: " +
+			strconv.FormatInt(Struck(player), 10) + " of " + strconv.FormatInt(MintCap, 10) + ", target: " + strconv.FormatInt(Target, 10)
 	}
 	return heistkit.Page{
 		PkgPath: pkgPath,
