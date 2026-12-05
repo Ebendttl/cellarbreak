@@ -23,7 +23,7 @@ const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle
 async function player(addr) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => errors.push(e.message + ' @ ' + page.url() + (e.stack ? ' ' + e.stack.split('\n')[1] : '')));
   await page.addInitScript(a => {
     const signed = [];
     window.__signed = signed;
@@ -94,6 +94,8 @@ const lastSigned = page => page.evaluate(() => { const s = window.__signed.at(-1
   await expectVisible(page.getByRole('button', { name: 'Run the exploit' }), 'after reset, the live realm is ready to run');
   await page.getByRole('button', { name: 'Redeploy' }).click();
   await sign(page);
+  // the deploy first asks Onyx for a free path, so its signature can lag the click
+  await page.waitForFunction(() => window.__signed.at(-1)?.messages[0].type === '/vm.m_addpkg', null, { timeout: 30_000 }).catch(() => {});
   const d = await lastSigned(page);
   if (d?.type !== '/vm.m_addpkg' || d.memo !== 'tavern-heist:deploy:ledger') fail(`deploy message wrong: ${JSON.stringify(d?.type)}`);
   const files = d.package.files.map(f => f.name);
